@@ -49,9 +49,20 @@ async function findHolding(userId, quote, session) {
 }
 async function executeTrade(userId, trade, config, quoteProvider) {
   const { symbol, mode, qty, key } = trade;
+  const previousOrder = await OrdersModel.findOne({ userId, idempotencyKey: key });
+  if (previousOrder) {
+    if (previousOrder.symbol !== symbol || previousOrder.mode !== mode || previousOrder.qty !== qty) {
+      throw new TradeError(409, "This idempotency key belongs to a different order.");
+    }
+    return previousOrder;
+  }
   const quote = await quoteProvider.getQuote(symbol);
   if (!quote) throw new TradeError(400, "Unsupported stock symbol.");
+  if (quote.tradeable === false || !Number.isSafeInteger(quote.pricePaise) || quote.pricePaise <= 0) {
+    throw new TradeError(503, "A sufficiently fresh execution quote is unavailable.");
+  }
   const totalPaise = assertSafe(quote.pricePaise * qty);
+  const quoteMetadata = { quoteProvider: quote.provider, quoteTimestamp: quote.timestamp, quoteFreshness: quote.freshness };
   // Initialize existing accounts independently of trade outcomes.
   await getWallet(userId, config);
   return runTransaction(async (session) => {
@@ -66,7 +77,7 @@ async function executeTrade(userId, trade, config, quoteProvider) {
     const holding = await findHolding(userId, quote, session);
     const reject = async (reason) => {
       const [order] = await OrdersModel.create([{ userId, symbol, name: quote.name, mode, qty,
-        price: quote.pricePaise / 100, pricePaise: quote.pricePaise, totalPaise,
+        price: quote.pricePaise / 100, pricePaise: quote.pricePaise, totalPaise, ...quoteMetadata,
         status: "REJECTED", rejectionReason: reason, idempotencyKey: key }], { session });
       return order;
     };
@@ -98,7 +109,7 @@ async function executeTrade(userId, trade, config, quoteProvider) {
     }
     await wallet.save({ session });
     const [order] = await OrdersModel.create([{ userId, symbol, name: quote.name, mode, qty,
-      price: quote.pricePaise / 100, pricePaise: quote.pricePaise, totalPaise, status: "EXECUTED",
+      price: quote.pricePaise / 100, pricePaise: quote.pricePaise, totalPaise, ...quoteMetadata, status: "EXECUTED",
       executedAt: new Date(), realizedPnlPaise, idempotencyKey: key }], { session });
     await WalletTransaction.create([{ userId, walletId: wallet._id, orderId: order._id,
       type: mode === "BUY" ? "BUY_DEBIT" : "SELL_CREDIT", amountPaise: totalPaise,

@@ -9,6 +9,9 @@ const { WalletTransaction } = require("./model/WalletTransaction");
 const { HoldingsModel } = require("./model/HoldingsModel");
 const { OrdersModel } = require("./model/OrdersModel");
 const { verifyTransactionSupport } = require("./services/transactions");
+const { createMarketDataService } = require("./market/marketDataService");
+const { Watchlist } = require("./model/Watchlist");
+const { PortfolioSnapshot } = require("./model/PortfolioSnapshot");
 
 async function start() {
   let config;
@@ -20,12 +23,12 @@ async function start() {
     await mongoose.connect(config.mongoUrl);
     await verifyTransactionSupport();
     // Ensure the unique email index exists before accepting registrations.
-    await Promise.all([User.init(), Wallet.init(), WalletTransaction.init(), HoldingsModel.init(), OrdersModel.init()]);
+    await Promise.all([User.init(), Wallet.init(), WalletTransaction.init(), HoldingsModel.init(), OrdersModel.init(), Watchlist.init(), PortfolioSnapshot.init()]);
   } catch {
     console.error("MongoDB must support transactions. Check the replica set connection and index permissions.");
     process.exit(1);
   }
-  createApp(config).listen(config.port, () => console.log(`Finora API listening on port ${config.port}`));
+  createApp(config, { quoteProvider: createMarketDataService(config.marketData) }).listen(config.port, () => console.log(`Finora API listening on port ${config.port}`));
 }
 
 start().catch(() => {

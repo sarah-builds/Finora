@@ -19,6 +19,20 @@ body {
 .finora-data-table small { display: block; color: var(--finora-color-text-secondary); }
 .finora-wallet-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin: 16px 0 24px; }
 .finora-wallet-stats strong { display: block; margin-top: 8px; font-variant-numeric: tabular-nums; }
+.finora-watchlist { padding: 16px; }
+.finora-watchlist h3 { margin: 0 0 16px; font-size: 18px; }
+.finora-watchlist label, .finora-quote-source { display: block; color: var(--finora-color-text-secondary); font-size: 12px; }
+.finora-search { box-sizing: border-box; width: 100%; margin: 8px 0; padding: 10px; border: 1px solid var(--finora-color-border); border-radius: 6px; }
+.finora-watch-items { padding: 0; list-style: none; }
+.finora-watch-items li, .finora-search-results > div { padding: 12px 0; border-bottom: 1px solid var(--finora-color-border); }
+.finora-watch-items strong, .finora-watch-items span { display: block; margin-top: 4px; }
+.finora-watchlist a { color: var(--finora-color-primary); }
+.finora-search-results button { margin-left: 8px; }
+.finora-panel { margin: 16px 0; padding: 16px; border: 1px solid var(--finora-color-border); border-radius: 10px; background: var(--finora-color-surface); }
+.finora-stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; }
+.finora-stat-grid strong { display: block; margin-top: 8px; font-variant-numeric: tabular-nums; }
+.finora-chart { max-width: 280px; margin: auto; }
+.finora-stock-detail h2, .finora-analytics h2 { font-size: 24px; color: var(--finora-color-text); }
 
 code {
   font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New',

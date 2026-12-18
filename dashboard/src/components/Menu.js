@@ -3,7 +3,7 @@ import { NavLink } from "react-router-dom";
 import { useAuth } from "../auth/AuthContext";
 
 const links = [["/", "Dashboard"], ["/orders", "Orders"], ["/holdings", "Holdings"],
-  ["/positions", "Positions"], ["/funds", "Funds"], ["/apps", "Apps"]];
+  ["/positions", "Positions"], ["/funds", "Funds"], ["/analytics", "Analytics"], ["/apps", "Apps"]];
 
 export default function Menu() {
   const { user, logout } = useAuth();

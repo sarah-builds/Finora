@@ -11,6 +11,10 @@ const { WalletTransaction } = require("./model/WalletTransaction");
 const { getWallet, walletSummary } = require("./services/walletService");
 const { quoteService } = require("./services/quoteService");
 const { TradeError, parseTrade, executeTrade, legacyCost } = require("./services/tradingService");
+const { marketRouter } = require("./routes/market");
+const { MarketError } = require("./market/errors");
+const { instrument } = require("./market/catalogue");
+const { recordSnapshot } = require("./services/portfolioService");
 
 function createApp(config, { quoteProvider = quoteService } = {}) {
   const app = express();
@@ -35,7 +39,8 @@ function createApp(config, { quoteProvider = quoteService } = {}) {
   const authenticated = requireAuth(config);
   app.get("/allholdings", authenticated, async (req, res) => {
     const holdings = await HoldingsModel.find({ userId: req.user.id }).lean();
-    const quotes = await quoteProvider.getQuotes();
+    const symbols = holdings.map((h) => h.symbol || instrument(h.name)?.symbol).filter(Boolean);
+    const quotes = await quoteProvider.getQuotes([...new Set(symbols)]);
     res.json(holdings.map((holding) => {
       const quote = quotes.find((item) => item.symbol === holding.symbol || item.name === holding.name);
       if (!Number.isSafeInteger(holding.qty) || holding.qty <= 0 ||
@@ -44,11 +49,16 @@ function createApp(config, { quoteProvider = quoteService } = {}) {
           pricePaise: quote?.pricePaise ?? null, currentValuePaise: null, unrealizedPnlPaise: null, returnPercent: null };
       }
       const cost = legacyCost(holding);
-      const pricePaise = quote?.pricePaise ?? Math.round((holding.price || 0) * 100);
+      if (!quote || quote.tradeable === false || !Number.isSafeInteger(quote.pricePaise) || quote.pricePaise <= 0) {
+        return { ...holding, symbol: quote?.symbol || holding.symbol, costBasisPaise: cost,
+          pricePaise: null, currentValuePaise: null, unrealizedPnlPaise: null, returnPercent: null,
+          quote: quote || null };
+      }
+      const pricePaise = quote.pricePaise;
       const currentValuePaise = pricePaise * holding.qty;
       return { ...holding, symbol: quote?.symbol || holding.symbol, costBasisPaise: cost,
         avg: holding.qty ? cost / holding.qty / 100 : 0, price: pricePaise / 100, pricePaise,
-        currentValuePaise, unrealizedPnlPaise: currentValuePaise - cost,
+        currentValuePaise, unrealizedPnlPaise: currentValuePaise - cost, quote,
         returnPercent: cost ? (currentValuePaise - cost) / cost * 100 : 0 };
     }));
   });
@@ -58,7 +68,6 @@ function createApp(config, { quoteProvider = quoteService } = {}) {
   app.get("/api/orders", authenticated, async (req, res) => {
     res.json(await OrdersModel.find({ userId: req.user.id }).sort({ _id: -1 }));
   });
-  app.get("/api/quotes", authenticated, async (req, res) => res.json(await quoteProvider.getQuotes()));
   app.get("/api/wallet", authenticated, async (req, res) => res.json(await walletSummary(req.user.id, config)));
   app.get("/api/wallet/transactions", authenticated, async (req, res) => {
     const { cursor } = req.query;
@@ -76,15 +85,18 @@ function createApp(config, { quoteProvider = quoteService } = {}) {
     const input = parseTrade(req.body || {}, req.get("Idempotency-Key"), mode);
     const order = await executeTrade(req.user.id, input, config, quoteProvider);
     if (order.status === "REJECTED") return res.status(422).json({ error: order.rejectionReason, order });
+    try { await recordSnapshot(req.user.id, config, quoteProvider); } catch { console.error("Portfolio snapshot could not be saved."); }
     return res.status(200).json({ order });
   };
   app.post("/newOrder", authenticated, trade());
   app.post("/api/trades", authenticated, trade());
   app.post("/api/trades/sell", authenticated, trade("SELL"));
+  app.use("/api", authenticated, marketRouter(config, quoteProvider));
   app.use((req, res) => res.status(404).json({ error: "Not found." }));
   app.use((err, req, res, next) => {
     if (res.headersSent) return next(err);
     if (err instanceof TradeError) return res.status(err.status).json({ error: err.message });
+    if (err instanceof MarketError) return res.status(err.status).json({ error: err.message });
     if (err.code === 11000) return res.status(409).json({ error: "An account with this email already exists." });
     if (err.name === "ValidationError" || err.type === "entity.parse.failed" || err.type === "entity.too.large") {
       return res.status(err.type === "entity.too.large" ? 413 : 400).json({ error: "Invalid request data." });

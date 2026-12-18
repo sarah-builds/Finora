@@ -1,30 +1,68 @@
-import React, { useContext, useState } from "react";
+import React, { useContext, useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import GeneralContext from "./GeneralContext";
-import { DoughnutChart } from "./DoughnoutChart";
+import QuoteSource from "./QuoteSource";
+import { api } from "../api";
 import { money } from "../trading/format";
 
 export default function WatchList() {
-  const { quotes, holdings, error, openTrade, refresh } = useContext(GeneralContext);
+  const { watchlist, holdings, error, loading, openTrade, refresh, changeWatchlist } = useContext(GeneralContext);
   const [search, setSearch] = useState("");
-  const visible = quotes.filter((quote) => (quote.symbol + " " + quote.name).toLowerCase().includes(search.toLowerCase()));
-  const data = { labels: quotes.map((q) => q.symbol), datasets: [{ label: "Demo price",
-    data: quotes.map((q) => q.pricePaise / 100), backgroundColor: ["#79AFC3", "#17466F", "#DCEBFA", "#F0A47D"] }] };
-  return <div className="watchlist-container">
-    <div className="search-container">
-      <input aria-label="Search demo stocks" placeholder="Search demo stocks" className="search" value={search} onChange={(e) => setSearch(e.target.value)} />
-    </div>
+  const [results, setResults] = useState([]);
+  const [searchError, setSearchError] = useState("");
+  const [searching, setSearching] = useState(false);
+  const [actionError, setActionError] = useState("");
+  const [busy, setBusy] = useState("");
+  useEffect(() => {
+    const term = search.trim();
+    if (!term) { setResults([]); setSearchError(""); setSearching(false); return; }
+    let active = true;
+    const controller = new AbortController();
+    setSearching(true);
+    const timer = window.setTimeout(() => {
+      api.get("/api/stocks", { params: { q: term, limit: 10 }, signal: controller.signal })
+        .then(({ data }) => { if (active) { setResults(data.instruments); setSearchError(""); } })
+        .catch(() => { if (active) { setResults([]); setSearchError("Search is unavailable or the query is invalid."); } })
+        .finally(() => { if (active) setSearching(false); });
+    }, 300);
+    return () => { active = false; window.clearTimeout(timer); controller.abort(); };
+  }, [search]);
+  async function toggle(symbol, add) {
+    if (busy) return;
+    setBusy(symbol); setActionError("");
+    try { await changeWatchlist(symbol, add); }
+    catch (err) { setActionError(err.response?.data?.error || "Unable to update watchlist."); }
+    finally { setBusy(""); }
+  }
+  const saved = new Set(watchlist.map((w) => w.symbol));
+  return <aside className="watchlist-container finora-watchlist">
+    <h3>Personal watchlist</h3>
+    <label htmlFor="stock-search">Find a stock</label>
+    <input id="stock-search" className="finora-search" placeholder="Company or symbol" value={search} onChange={(e) => setSearch(e.target.value)} />
+    {actionError && <p role="alert">{actionError}</p>}
+    {search.trim() && <div className="finora-search-results">
+      {searching ? <p role="status">Searching…</p> : searchError ? <p role="alert">{searchError}</p> :
+        !results.length ? <p>No matching stocks.</p> : results.map((i) => <div key={i.symbol}>
+          <Link to={"/stocks/" + encodeURIComponent(i.symbol)} onClick={() => setSearch("")}>{i.companyName} · {i.symbol}</Link>
+          <button disabled={!!busy} onClick={() => toggle(i.symbol, !saved.has(i.symbol))}>{saved.has(i.symbol) ? "Remove" : "Add"}</button>
+        </div>)}
+    </div>}
     {error && <p role="alert">{error} <button onClick={refresh}>Retry</button></p>}
-    {!quotes.length && !error && <p role="status">Loading quotes…</p>}
-    <ul className="list">{visible.map((quote) => {
-      const owned = holdings.find((h) => h.symbol === quote.symbol)?.qty || 0;
-      return <li key={quote.symbol}><div className="item">
-        <span>{quote.symbol}</span><span>{money(quote.pricePaise)}</span>
-      </div><div className="finora-watch-actions">
-        <button type="button" onClick={() => openTrade(quote.symbol, "BUY")}>Buy</button>
-        {owned > 0 && <button type="button" onClick={() => openTrade(quote.symbol, "SELL")}>Sell</button>}
-      </div></li>;
+    {loading && !watchlist.length && <p role="status">Loading watchlist…</p>}
+    {!loading && !error && !watchlist.length && <p>Your watchlist is empty. Search to add a stock.</p>}
+    <ul className="finora-watch-items">{watchlist.map(({ symbol, instrument: i, quote }) => {
+      const owned = holdings.find((h) => h.symbol === symbol)?.qty || 0;
+      return <li key={symbol}>
+        <Link to={"/stocks/" + encodeURIComponent(symbol)}>{symbol} · {i?.companyName}</Link>
+        <strong>{money(quote?.pricePaise)}</strong>
+        <span>{quote?.changePercent == null ? "Change unavailable" : money(quote.changePaise) + " · " + quote.changePercent.toFixed(2) + "%"}</span>
+        <QuoteSource quote={quote} />
+        <div className="finora-watch-actions">
+          <button disabled={!quote?.tradeable} onClick={() => openTrade(symbol, "BUY", quote)}>Buy</button>
+          {owned > 0 && <button disabled={!quote?.tradeable} onClick={() => openTrade(symbol, "SELL", quote)}>Sell</button>}
+          <button disabled={!!busy} onClick={() => toggle(symbol, false)}>Remove</button>
+        </div>
+      </li>;
     })}</ul>
-    {!visible.length && quotes.length > 0 && <p>No matching stocks.</p>}
-    {quotes.length > 0 && <DoughnutChart data={data} />}
-  </div>;
+  </aside>;
 }

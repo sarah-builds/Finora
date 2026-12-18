@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { api } from "../api";
 import { money, tradeKey } from "../trading/format";
+import QuoteSource from "./QuoteSource";
 import "./BuyActionWindow.css";
 
 export default function BuyActionWindow({ quote, mode, owned, onClose, onComplete, onRejected }) {
@@ -52,6 +53,7 @@ export default function BuyActionWindow({ quote, mode, owned, onClose, onComplet
     <section className="finora-trade" role="dialog" aria-modal="true" aria-labelledby="trade-title">
       <h2 id="trade-title">{mode === "BUY" ? "Buy" : "Sell"} {quote.name}</h2>
       <p>{quote.symbol} · Simulated market order</p>
+      <QuoteSource quote={quote} />
       <form onSubmit={submit}>
         <label htmlFor="trade-qty">Quantity</label>
         <input ref={input} id="trade-qty" type="number" min="1" max={mode === "SELL" ? Math.min(owned, 10000) : 10000}
