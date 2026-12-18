@@ -1,17 +1,22 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
 import { BrowserRouter, Route, Routes } from "react-router-dom";
+import { ThemeProvider } from "@mui/material/styles";
+import finoraTheme from "./theme/finoraTheme";
+import "./styles/design-tokens.css";
 import "./index.css";
 import Home from "./components/Home";
 
 const root = ReactDOM.createRoot(document.getElementById('root'));
 root.render(
   <React.StrictMode>
-    <BrowserRouter>
-      <Routes>
-        <Route path="/*" element={<Home />} />
-      </Routes>
-    </BrowserRouter>
+    <ThemeProvider theme={finoraTheme}>
+      <BrowserRouter>
+        <Routes>
+          <Route path="/*" element={<Home />} />
+        </Routes>
+      </BrowserRouter>
+    </ThemeProvider>
   </React.StrictMode>
 );
 
