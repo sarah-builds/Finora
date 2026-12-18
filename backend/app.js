@@ -7,8 +7,12 @@ const { requireAuth } = require("./middleware/auth");
 const { HoldingsModel } = require("./model/HoldingsModel");
 const { PositionsModel } = require("./model/PositionsModel");
 const { OrdersModel } = require("./model/OrdersModel");
+const { WalletTransaction } = require("./model/WalletTransaction");
+const { getWallet, walletSummary } = require("./services/walletService");
+const { quoteService } = require("./services/quoteService");
+const { TradeError, parseTrade, executeTrade, legacyCost } = require("./services/tradingService");
 
-function createApp(config) {
+function createApp(config, { quoteProvider = quoteService } = {}) {
   const app = express();
   app.disable("x-powered-by");
   if (config.proxyHops) app.set("trust proxy", config.proxyHops);
@@ -30,7 +34,23 @@ function createApp(config) {
 
   const authenticated = requireAuth(config);
   app.get("/allholdings", authenticated, async (req, res) => {
-    res.json(await HoldingsModel.find({ userId: req.user.id }));
+    const holdings = await HoldingsModel.find({ userId: req.user.id }).lean();
+    const quotes = await quoteProvider.getQuotes();
+    res.json(holdings.map((holding) => {
+      const quote = quotes.find((item) => item.symbol === holding.symbol || item.name === holding.name);
+      if (!Number.isSafeInteger(holding.qty) || holding.qty <= 0 ||
+          (!Number.isSafeInteger(holding.costBasisPaise) && (!Number.isFinite(holding.avg) || holding.avg < 0))) {
+        return { ...holding, symbol: quote?.symbol || holding.symbol, costBasisPaise: null,
+          pricePaise: quote?.pricePaise ?? null, currentValuePaise: null, unrealizedPnlPaise: null, returnPercent: null };
+      }
+      const cost = legacyCost(holding);
+      const pricePaise = quote?.pricePaise ?? Math.round((holding.price || 0) * 100);
+      const currentValuePaise = pricePaise * holding.qty;
+      return { ...holding, symbol: quote?.symbol || holding.symbol, costBasisPaise: cost,
+        avg: holding.qty ? cost / holding.qty / 100 : 0, price: pricePaise / 100, pricePaise,
+        currentValuePaise, unrealizedPnlPaise: currentValuePaise - cost,
+        returnPercent: cost ? (currentValuePaise - cost) / cost * 100 : 0 };
+    }));
   });
   app.get("/allposition", authenticated, async (req, res) => {
     res.json(await PositionsModel.find({ userId: req.user.id }));
@@ -38,21 +58,33 @@ function createApp(config) {
   app.get("/api/orders", authenticated, async (req, res) => {
     res.json(await OrdersModel.find({ userId: req.user.id }).sort({ _id: -1 }));
   });
-  app.post("/newOrder", authenticated, async (req, res) => {
-    const { name, qty, price, mode } = req.body || {};
-    const quantity = Number(qty);
-    const orderPrice = Number(price);
-    if (typeof name !== "string" || !name.trim() || name.length > 100 ||
-        !Number.isSafeInteger(quantity) || quantity <= 0 || !Number.isFinite(orderPrice) || orderPrice <= 0 ||
-        !["BUY", "SELL"].includes(mode)) {
-      return res.status(400).json({ error: "Enter a valid instrument, quantity, price and mode." });
+  app.get("/api/quotes", authenticated, async (req, res) => res.json(await quoteProvider.getQuotes()));
+  app.get("/api/wallet", authenticated, async (req, res) => res.json(await walletSummary(req.user.id, config)));
+  app.get("/api/wallet/transactions", authenticated, async (req, res) => {
+    const { cursor } = req.query;
+    if (cursor && (typeof cursor !== "string" || !/^[a-f\d]{24}$/i.test(cursor))) {
+      return res.status(400).json({ error: "Invalid transaction cursor." });
     }
-    await OrdersModel.create({ userId: req.user.id, name: name.trim(), qty: quantity, price: orderPrice, mode });
-    return res.status(201).send("Order save");
+    await getWallet(req.user.id, config);
+    const filter = { userId: req.user.id, ...(cursor ? { _id: { $lt: cursor } } : {}) };
+    const rows = await WalletTransaction.find(filter).sort({ _id: -1 }).limit(101).lean();
+    const more = rows.length > 100;
+    const transactions = rows.slice(0, 100);
+    return res.json({ transactions, nextCursor: more ? String(transactions[99]._id) : null });
   });
+  const trade = (mode) => async (req, res) => {
+    const input = parseTrade(req.body || {}, req.get("Idempotency-Key"), mode);
+    const order = await executeTrade(req.user.id, input, config, quoteProvider);
+    if (order.status === "REJECTED") return res.status(422).json({ error: order.rejectionReason, order });
+    return res.status(200).json({ order });
+  };
+  app.post("/newOrder", authenticated, trade());
+  app.post("/api/trades", authenticated, trade());
+  app.post("/api/trades/sell", authenticated, trade("SELL"));
   app.use((req, res) => res.status(404).json({ error: "Not found." }));
   app.use((err, req, res, next) => {
     if (res.headersSent) return next(err);
+    if (err instanceof TradeError) return res.status(err.status).json({ error: err.message });
     if (err.code === 11000) return res.status(409).json({ error: "An account with this email already exists." });
     if (err.name === "ValidationError" || err.type === "entity.parse.failed" || err.type === "entity.too.large") {
       return res.status(err.type === "entity.too.large" ? 413 : 400).json({ error: "Invalid request data." });

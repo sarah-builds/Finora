@@ -17,7 +17,14 @@ function loadConfig(env = process.env) {
   if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error("Invalid PORT");
   const proxyHops = Number(env.TRUST_PROXY_HOPS || 0);
   if (!Number.isInteger(proxyHops) || proxyHops < 0) throw new Error("Invalid TRUST_PROXY_HOPS");
-  return { mongoUrl: env.MONGO_URL, jwtSecret: env.JWT_SECRET, allowedOrigins, production, port, proxyHops };
+  const initial = String(env.INITIAL_VIRTUAL_BALANCE_INR || "100000");
+  if (!/^\d+(\.\d{1,2})?$/.test(initial)) throw new Error("Invalid INITIAL_VIRTUAL_BALANCE_INR");
+  const [whole, fraction = ""] = initial.split(".");
+  const initialBalancePaise = Number(whole) * 100 + Number(fraction.padEnd(2, "0"));
+  if (!Number.isSafeInteger(initialBalancePaise) || initialBalancePaise <= 0 || initialBalancePaise > 100000000000) {
+    throw new Error("INITIAL_VIRTUAL_BALANCE_INR must be positive and at most 1000000000");
+  }
+  return { mongoUrl: env.MONGO_URL, jwtSecret: env.JWT_SECRET, allowedOrigins, production, port, proxyHops, initialBalancePaise };
 }
 
 module.exports = { loadConfig };

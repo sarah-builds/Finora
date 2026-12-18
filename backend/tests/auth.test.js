@@ -1,6 +1,9 @@
 const { test, before, after } = require("node:test");
 const assert = require("node:assert/strict");
-const { MongoMemoryServer } = require("mongodb-memory-server");
+const { MongoMemoryReplSet } = require("mongodb-memory-server");
+const { Wallet } = require("../model/Wallet");
+const { WalletTransaction } = require("../model/WalletTransaction");
+const { OrdersModel } = require("../model/OrdersModel");
 const mongoose = require("mongoose");
 const request = require("supertest");
 const bcrypt = require("bcryptjs");
@@ -9,7 +12,6 @@ const { createApp } = require("../app");
 const { User } = require("../model/User");
 const { HoldingsModel } = require("../model/HoldingsModel");
 const { PositionsModel } = require("../model/PositionsModel");
-const { OrdersModel } = require("../model/OrdersModel");
 const { loadConfig } = require("../config");
 
 const origin = "http://localhost:3000";
@@ -29,9 +31,9 @@ const cookieFrom = (response) => response.headers["set-cookie"][0].split(";")[0]
 
 before(async () => {
   // Never read MONGO_URL or dotenv: this database exists only for this test process.
-  mongo = await MongoMemoryServer.create();
+  mongo = await MongoMemoryReplSet.create({ replSet: { count: 1, storageEngine: "wiredTiger" } });
   await mongoose.connect(mongo.getUri("finora_test"));
-  await User.init();
+  await Promise.all([User.init(), Wallet.init(), WalletTransaction.init(), HoldingsModel.init(), OrdersModel.init()]);
   app = createApp(config);
 });
 after(async () => { await mongoose.disconnect(); if (mongo) await mongo.stop(); });
@@ -93,9 +95,10 @@ test("private data is scoped to the authenticated owner and ignores supplied IDs
     assert.deepEqual(result.body.map((item) => item.name), ["A"]);
     assert.deepEqual((await get(path, cookieB)).body.map((item) => item.name), ["B"]);
   }
-  const order = { name: "ABC", qty: 1, price: 10, mode: "BUY", userId: userB.id };
+  const order = { name: "INFY", qty: 1, price: 10, mode: "BUY", userId: userB.id };
   assert.equal((await post("/newOrder", order)).status, 401);
-  assert.equal((await post("/newOrder", order, cookieA)).status, 201);
+  assert.equal((await request(app).post("/newOrder").set("Origin", origin).set("Cookie", cookieA)
+    .set("Idempotency-Key", "auth-test-order-0001").send(order)).status, 200);
   const aOrders = await get("/api/orders", cookieA);
   assert.equal(aOrders.body.length, 1);
   assert.equal(aOrders.body[0].userId, userA.id);

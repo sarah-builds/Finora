@@ -11,6 +11,14 @@ body {
 .finora-profile-menu { position: absolute; z-index: 20; right: 0; top: 100%; min-width: 120px; padding: 8px; border: 1px solid var(--finora-color-border); border-radius: 10px; background: white; box-shadow: var(--finora-shadow-subtle); }
 .finora-profile-menu button { padding: 8px; border: 0; background: transparent; color: var(--finora-color-primary); cursor: pointer; }
 .menu.selected { color: var(--finora-color-primary); font-weight: 600; }
+.finora-watch-actions { position: relative; z-index: 1; display: flex; gap: 8px; margin-top: 8px; }
+.finora-watch-actions button, .finora-data-table button { padding: 5px 10px; border: 1px solid var(--finora-color-border); border-radius: 6px; background: var(--finora-color-surface-soft); color: var(--finora-color-primary); cursor: pointer; }
+.watchlist-container .list li { display: block; }
+.watchlist-container .search { color: var(--finora-color-text); }
+.finora-data-table { overflow-x: auto; }
+.finora-data-table small { display: block; color: var(--finora-color-text-secondary); }
+.finora-wallet-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin: 16px 0 24px; }
+.finora-wallet-stats strong { display: block; margin-top: 8px; font-variant-numeric: tabular-nums; }
 
 code {
   font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New',

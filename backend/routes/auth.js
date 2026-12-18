@@ -4,6 +4,8 @@ const { rateLimit } = require("express-rate-limit");
 const { User, safeUser } = require("../model/User");
 const { COOKIE_NAME, cookieOptions, setSession, requireAuth } = require("../middleware/auth");
 const { randomBytes } = require("crypto");
+const { runTransaction } = require("../services/transactions");
+const { ensureWallet } = require("../services/walletService");
 
 // Compare against a real hash for unknown accounts as well.
 const dummyHash = bcrypt.hashSync(randomBytes(32).toString("hex"), 12);
@@ -22,7 +24,11 @@ function authRouter(config) {
       return res.status(400).json({ error: "Enter a valid name, email and password (at least 8 characters, at most 72 bytes)." });
     }
     const passwordHash = await bcrypt.hash(password, 12);
-    const user = await User.create({ name: name.trim(), email, passwordHash });
+    const user = await runTransaction(async (session) => {
+      const [created] = await User.create([{ name: name.trim(), email, passwordHash }], { session });
+      await ensureWallet(created._id, config, session);
+      return created;
+    });
     setSession(res, user, config);
     return res.status(201).json({ user: safeUser(user) });
   });
