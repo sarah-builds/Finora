@@ -1,16 +1,31 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
+import { useAuth } from "../auth/AuthContext";
+import { api } from "../api";
 
 const Summary = () => {
+  const { user } = useAuth();
+  const [holdings, setHoldings] = useState(null);
+  const [error, setError] = useState(false);
+  useEffect(() => {
+    let active = true;
+    api.get("/allholdings").then(({ data }) => { if (active) setHoldings(data); })
+      .catch(() => { if (active) setError(true); });
+    return () => { active = false; };
+  }, []);
+  const investment = (holdings || []).reduce((sum, item) => sum + (item.avg || 0) * (item.qty || 0), 0);
+  const value = (holdings || []).reduce((sum, item) => sum + (item.price || 0) * (item.qty || 0), 0);
+  const profit = value - investment;
+  const money = (amount) => amount.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   return (
     <>
       <div className="username">
-        <h6>Hi, User!</h6>
+        <h6>Hi, {user.name}!</h6>
         <hr className="divider" />
       </div>
 
       <div className="section">
         <span>
-          <p>Equity</p>
+          <p>Equity · sample figures</p>
         </span>
 
         <div className="data">
@@ -34,27 +49,27 @@ const Summary = () => {
 
       <div className="section">
         <span>
-          <p>Holdings (13)</p>
+          <p>Holdings {holdings && `(${holdings.length})`}</p>
         </span>
 
-        <div className="data">
+        {error && <p role="alert">Unable to load holdings. Please refresh to try again.</p>}
+        {!holdings && !error && <p role="status">Loading holdings…</p>}
+        {holdings && <div className="data">
           <div className="first">
-            <h3 className="profit">
-              1.55k <small>+5.20%</small>{" "}
-            </h3>
+            <h3 className={profit >= 0 ? "profit" : "loss"}>{money(profit)}</h3>
             <p>P&L</p>
           </div>
           <hr />
 
           <div className="second">
             <p>
-              Current Value <span>31.43k</span>{" "}
+              Current Value <span>{money(value)}</span>{" "}
             </p>
             <p>
-              Investment <span>29.88k</span>{" "}
+              Investment <span>{money(investment)}</span>{" "}
             </p>
           </div>
-        </div>
+        </div>}
         <hr className="divider" />
       </div>
     </>

@@ -6,6 +6,12 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
+.finora-profile { position: relative; }
+.finora-profile .profile { border: 0; background: transparent; color: var(--finora-color-text); }
+.finora-profile-menu { position: absolute; z-index: 20; right: 0; top: 100%; min-width: 120px; padding: 8px; border: 1px solid var(--finora-color-border); border-radius: 10px; background: white; box-shadow: var(--finora-shadow-subtle); }
+.finora-profile-menu button { padding: 8px; border: 0; background: transparent; color: var(--finora-color-primary); cursor: pointer; }
+.menu.selected { color: var(--finora-color-primary); font-weight: 600; }
+
 code {
   font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New',
     monospace;

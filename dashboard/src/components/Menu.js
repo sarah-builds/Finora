@@ -1,102 +1,35 @@
 import React, { useState } from "react";
+import { NavLink } from "react-router-dom";
+import { useAuth } from "../auth/AuthContext";
 
-import { Link } from "react-router-dom";
+const links = [["/", "Dashboard"], ["/orders", "Orders"], ["/holdings", "Holdings"],
+  ["/positions", "Positions"], ["/funds", "Funds"], ["/apps", "Apps"]];
 
-const Menu = () => {
-  const [selectedMenu, setSelectedMenu] = useState(0);
-  const [isProfileDropdownOpen, setIsProfileDropdownOpen] = useState(false);
-
-  const handleMenuClick = (index) => {
-    setSelectedMenu(index);
-  };
-
-  const handleProfileClick = (index) => {
-    setIsProfileDropdownOpen(!isProfileDropdownOpen);
-  };
-
-  const menuClass = "menu";
-  const activeMenuClass = "menu selected";
-
-  return (
-    <div className="menu-container">
-      <img src="logo-d.png" style={{ width: "50px" }} />
-      <div className="menus">
-        <ul>
-          <li>
-            <Link
-              style={{ textDecoration: "none" }}
-              to="/"
-              onClick={() => handleMenuClick(0)}
-            >
-              <p className={selectedMenu === 0 ? activeMenuClass : menuClass}>
-                Dashboard
-              </p>
-            </Link>
-          </li>
-          <li>
-            <Link
-              style={{ textDecoration: "none" }}
-              to="/orders"
-              onClick={() => handleMenuClick(1)}
-            >
-              <p className={selectedMenu === 1 ? activeMenuClass : menuClass}>
-                Orders
-              </p>
-            </Link>
-          </li>
-          <li>
-            <Link
-              style={{ textDecoration: "none" }}
-              to="/holdings"
-              onClick={() => handleMenuClick(2)}
-            >
-              <p className={selectedMenu === 2 ? activeMenuClass : menuClass}>
-                Holdings
-              </p>
-            </Link>
-          </li>
-          <li>
-            <Link
-              style={{ textDecoration: "none" }}
-              to="/positions"
-              onClick={() => handleMenuClick(3)}
-            >
-              <p className={selectedMenu === 3 ? activeMenuClass : menuClass}>
-                Positions
-              </p>
-            </Link>
-          </li>
-          <li>
-            <Link
-              style={{ textDecoration: "none" }}
-              to="funds"
-              onClick={() => handleMenuClick(4)}
-            >
-              <p className={selectedMenu === 4 ? activeMenuClass : menuClass}>
-                Funds
-              </p>
-            </Link>
-          </li>
-          <li>
-            <Link
-              style={{ textDecoration: "none" }}
-              to="/apps"
-              onClick={() => handleMenuClick(6)}
-            >
-              <p className={selectedMenu === 6 ? activeMenuClass : menuClass}>
-                Apps
-              </p>
-            </Link>
-          </li>
-        </ul>
-        <hr />
-        <div className="profile" onClick={handleProfileClick}>
-          <div className="avatar">ZU</div>
-          <p className="username">USERID</p>
-        </div>
+export default function Menu() {
+  const { user, logout } = useAuth();
+  const [open, setOpen] = useState(false);
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+  const initials = user.name.trim().split(/\s+/).slice(0, 2).map((part) => part[0].toUpperCase()).join("");
+  async function signOut() {
+    if (busy) return;
+    setBusy(true);
+    try { await logout(); } catch { setError("Unable to sign out. Please try again."); setBusy(false); }
+  }
+  return <div className="menu-container">
+    <img src="/logo-d.png" alt="Finora" style={{ width: "50px" }} />
+    <div className="menus">
+      <ul>{links.map(([path, label]) => <li key={path}>
+        <NavLink to={path} end={path === "/"} className={({ isActive }) => isActive ? "menu selected" : "menu"}>{label}</NavLink>
+      </li>)}</ul>
+      <hr />
+      <div className="finora-profile">
+        <button className="profile" type="button" aria-expanded={open} onClick={() => setOpen(!open)}>
+          <span className="avatar">{initials}</span><span className="username">{user.name}</span>
+        </button>
+        {open && <div className="finora-profile-menu"><button type="button" disabled={busy} onClick={signOut}>{busy ? "Signing out…" : "Sign out"}</button>
+          {error && <p role="alert">{error}</p>}</div>}
       </div>
     </div>
-  );
-};
-
-export default Menu;
+  </div>;
+}

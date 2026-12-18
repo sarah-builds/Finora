@@ -1,7 +1,5 @@
 import React, { useState, useContext } from "react";
-import { Link } from "react-router-dom";
-
-import axios from "axios";
+import { api } from "../api";
 
 import GeneralContext from "./GeneralContext";
 
@@ -10,20 +8,29 @@ import "./BuyActionWindow.css";
 const BuyActionWindow = ({ uid }) => {
   const [stockQuantity, setStockQuantity] = useState(1);
   const [stockPrice, setStockPrice] = useState(0.0);
-const generalContext = useContext(GeneralContext);
-  const handleBuyClick = () => {
-    axios.post("http://localhost:8080/newOrder", {
-      name: uid,
-      qty: stockQuantity,
-      price: stockPrice,
-      mode: "BUY",
-    });
-
-    GeneralContext.closeBuyWindow();
+  const generalContext = useContext(GeneralContext);
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+  const handleBuyClick = async () => {
+    if (busy) return;
+    setBusy(true);
+    setError("");
+    try {
+      await api.post("/newOrder", {
+        name: uid,
+        qty: stockQuantity,
+        price: stockPrice,
+        mode: "BUY",
+      });
+      generalContext.closeBuyWindow();
+    } catch (err) {
+      setError(err.response?.data?.error || "Unable to save order. Please try again.");
+      setBusy(false);
+    }
   };
 
   const handleCancelClick = () => {
-    GeneralContext.closeBuyWindow();
+    generalContext.closeBuyWindow();
   };
 
   return (
@@ -55,16 +62,13 @@ const generalContext = useContext(GeneralContext);
       </div>
 
       <div className="buttons">
-        <span>Margin required ₹140.65</span>
+        <span>Estimated value ₹{(Number(stockQuantity) * Number(stockPrice) || 0).toFixed(2)}</span>
         <div>
-          <Link className="btn btn-blue" onClick={handleBuyClick}>
-            Buy
-          </Link>
-          <Link to="" className="btn btn-grey" onClick={handleCancelClick}>
-            Cancel
-          </Link>
+          <button type="button" disabled={busy} className="btn btn-blue" onClick={handleBuyClick}>{busy ? "Saving…" : "Buy"}</button>
+          <button type="button" className="btn btn-grey" onClick={handleCancelClick}>Cancel</button>
         </div>
       </div>
+      {error && <p role="alert">{error}</p>}
     </div>
   );
 };

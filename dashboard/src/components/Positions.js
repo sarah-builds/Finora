@@ -1,22 +1,22 @@
 // import React from "react";
 
-import { positions } from "../data/data";
 import React, { useState, useEffect } from "react";
-import axios, { all } from "axios";
-import { VerticalGraph } from "./VerticalGraph";
+import { api } from "../api";
 
 const Positions = () => {
    const [allPositions, setallPositions] = useState([]);
+  const [loadError, setLoadError] = useState(false);
 
   useEffect(() => {
-    axios.get("http://localhost:8080/allposition").then((res) => {
+    api.get("/allposition").then((res) => {
       // console.log(res.data);
       setallPositions(res.data);
-    });
+    }).catch(() => setLoadError(true));
   }, []);
   return (
     <>
       <h3 className="title">Positions ({allPositions.length})</h3>
+      {loadError && <p role="alert">Unable to load positions. Please refresh to try again.</p>}
 
       <div className="order-table">
         <table>

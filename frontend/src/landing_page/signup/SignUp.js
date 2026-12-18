@@ -1,7 +1,6 @@
-import React from 'react'
+import React from 'react';
+import AuthForm from '../auth/AuthForm';
 
 export default function SignUp() {
-  return (
-    <div>SignUp</div>
-  )
+  return <AuthForm mode="register" />;
 }

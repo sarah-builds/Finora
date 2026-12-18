@@ -10,6 +10,7 @@ const Funds = () => {
         <Link className="btn btn-blue">Withdraw</Link>
       </div>
 
+      <p>Sample figures · fund transfers are not available yet.</p>
       <div className="row">
         <div className="col">
           <span>

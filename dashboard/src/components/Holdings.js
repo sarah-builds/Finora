@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import axios, { all } from "axios";
+import { api } from "../api";
 import { VerticalGraph } from "./VerticalGraph";
 
 // import { holdings } from "../data/data";
@@ -8,16 +8,20 @@ import { VerticalGraph } from "./VerticalGraph";
 const Holdings = () => {
    
   const [allHoldings, setAllHoldings] = useState([]);
+  const [loadError, setLoadError] = useState(false);
 
   useEffect(() => {
-    axios.get("http://localhost:8080/allholdings").then((res) => {
+    api.get("/allholdings").then((res) => {
       // console.log(res.data);
       setAllHoldings(res.data);
-    });
+    }).catch(() => setLoadError(true));
   }, []);
 
   // const labels = ['January', 'February', 'March', 'April', 'May', 'June', 'July'];
   const labels = allHoldings.map((subArray) => subArray["name"]);
+  const investment = allHoldings.reduce((sum, stock) => sum + (stock.avg || 0) * (stock.qty || 0), 0);
+  const currentValue = allHoldings.reduce((sum, stock) => sum + (stock.price || 0) * (stock.qty || 0), 0);
+  const profit = currentValue - investment;
 
   const data = {
     labels,
@@ -49,6 +53,7 @@ const Holdings = () => {
   return (
     <>
       <h3 className="title">Holdings ({allHoldings.length})</h3>
+      {loadError && <p role="alert">Unable to load holdings. Please refresh to try again.</p>}
 
       <div className="order-table">
         <table>
@@ -90,18 +95,18 @@ const Holdings = () => {
       <div className="row">
         <div className="col">
           <h5>
-            29,875.<span>55</span>{" "}
+            {investment.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
           </h5>
           <p>Total investment</p>
         </div>
         <div className="col">
           <h5>
-            31,428.<span>95</span>{" "}
+            {currentValue.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
           </h5>
           <p>Current value</p>
         </div>
         <div className="col">
-          <h5>1,553.40 (+5.20%)</h5>
+          <h5>{profit.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ({investment ? ((profit / investment) * 100).toFixed(2) : "0.00"}%)</h5>
           <p>P&L</p>
         </div>
       </div>

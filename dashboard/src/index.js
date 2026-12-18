@@ -3,6 +3,7 @@ import ReactDOM from "react-dom/client";
 import { BrowserRouter, Route, Routes } from "react-router-dom";
 import { ThemeProvider } from "@mui/material/styles";
 import finoraTheme from "./theme/finoraTheme";
+import { AuthProvider } from "./auth/AuthContext";
 import "./styles/design-tokens.css";
 import "./index.css";
 import Home from "./components/Home";
@@ -12,9 +13,11 @@ root.render(
   <React.StrictMode>
     <ThemeProvider theme={finoraTheme}>
       <BrowserRouter>
-        <Routes>
-          <Route path="/*" element={<Home />} />
-        </Routes>
+        <AuthProvider>
+          <Routes>
+            <Route path="/*" element={<Home />} />
+          </Routes>
+        </AuthProvider>
       </BrowserRouter>
     </ThemeProvider>
   </React.StrictMode>
