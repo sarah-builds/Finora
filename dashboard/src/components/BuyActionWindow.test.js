@@ -24,3 +24,17 @@ test("an uncertain request retries with the same key and no client price", async
     { headers: { "Idempotency-Key": "test-idempotency-key" } }];
   expect(api.post.mock.calls).toEqual([expected, expected]);
 });
+
+test("keyboard focus stays inside the trade dialog and Escape closes it", () => {
+  const close = jest.fn();
+  render(<BuyActionWindow quote={quote} mode="BUY" owned={0} onClose={close} onComplete={() => {}} />);
+  const quantity = screen.getByLabelText("Quantity");
+  const last = screen.getByRole("button", { name: "Close" });
+  expect(quantity).toHaveFocus();
+  fireEvent.keyDown(document, { key: "Tab", shiftKey: true });
+  expect(last).toHaveFocus();
+  fireEvent.keyDown(document, { key: "Tab" });
+  expect(quantity).toHaveFocus();
+  fireEvent.keyDown(document, { key: "Escape" });
+  expect(close).toHaveBeenCalledTimes(1);
+});

@@ -12,6 +12,7 @@ export default function BuyActionWindow({ quote, mode, owned, onClose, onComplet
   const key = useRef(null);
   const submitting = useRef(false);
   const input = useRef(null);
+  const dialog = useRef(null);
   const close = useRef(onClose);
   close.current = onClose;
   useEffect(() => {
@@ -19,6 +20,15 @@ export default function BuyActionWindow({ quote, mode, owned, onClose, onComplet
     input.current?.focus();
     const handleKey = (event) => {
       if (event.key === "Escape" && !submitting.current) close.current();
+      if (event.key !== "Tab" || !dialog.current) return;
+      const controls = [...dialog.current.querySelectorAll("button:not(:disabled), input:not(:disabled), a[href], [tabindex='0']")];
+      if (!controls.length) { event.preventDefault(); dialog.current.focus(); return; }
+      const first = controls[0], last = controls[controls.length - 1];
+      if (event.shiftKey && (document.activeElement === first || !dialog.current.contains(document.activeElement))) {
+        event.preventDefault(); last.focus();
+      } else if (!event.shiftKey && (document.activeElement === last || !dialog.current.contains(document.activeElement))) {
+        event.preventDefault(); first.focus();
+      }
     };
     document.addEventListener("keydown", handleKey);
     return () => { document.removeEventListener("keydown", handleKey); previous?.focus(); };
@@ -50,7 +60,7 @@ export default function BuyActionWindow({ quote, mode, owned, onClose, onComplet
     }
   }
   return <div className="finora-trade-overlay">
-    <section className="finora-trade" role="dialog" aria-modal="true" aria-labelledby="trade-title">
+    <section ref={dialog} tabIndex={-1} className="finora-trade" role="dialog" aria-modal="true" aria-labelledby="trade-title">
       <h2 id="trade-title">{mode === "BUY" ? "Buy" : "Sell"} {quote.name}</h2>
       <p>{quote.symbol} · Simulated market order</p>
       <QuoteSource quote={quote} />

@@ -7,10 +7,11 @@ import { GeneralContextProvider } from "./GeneralContext";
 export default function Dashboard() {
   return <GeneralContextProvider>
     <div className="finora-dashboard-app">
+      <a className="finora-skip-link" href="#main-content">Skip to content</a>
       <TopBar />
       <div className="finora-dashboard-shell">
         <DashboardNav />
-        <main className="finora-dashboard-main"><Outlet /></main>
+        <main id="main-content" tabIndex={-1} className="finora-dashboard-main"><Outlet /></main>
       </div>
     </div>
   </GeneralContextProvider>;

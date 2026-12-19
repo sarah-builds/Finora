@@ -27,3 +27,16 @@ p { color: var(--finora-color-text-secondary); }
 @media (max-width: 600px) {
   .finora-content-section { width: calc(100% - 2rem); padding-block: var(--finora-space-4); }
 }
+
+.finora-skip-link {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: 1000;
+  padding: 10px 16px;
+  border-radius: var(--finora-radius-sm);
+  background: var(--finora-color-primary);
+  color: white;
+  transform: translateY(-160%);
+}
+.finora-skip-link:focus { transform: translateY(0); color: white; }

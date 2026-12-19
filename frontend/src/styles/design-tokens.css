@@ -49,31 +49,7 @@
   --finora-breakpoint-desktop: 1200px;
 }
 
-/* Opt-in primitives for future screens; existing page styles remain untouched. */
-.finora-page {
-  width: min(calc(100% - 2 * var(--finora-space-3)), var(--finora-container-lg));
-  margin-inline: auto;
-  color: var(--finora-color-text);
-  font-family: var(--finora-font-family);
-}
-
-.finora-section-heading { margin: 0 0 var(--finora-space-2); font-size: var(--finora-font-size-section-title); font-weight: var(--finora-font-weight-semibold); }
-.finora-card { padding: var(--finora-space-3); background: var(--finora-color-surface); border: var(--finora-border-width) solid var(--finora-color-border); border-radius: var(--finora-radius-md); box-shadow: var(--finora-shadow-subtle); }
 .finora-button { display: inline-flex; align-items: center; justify-content: center; min-height: 40px; padding: 0 var(--finora-space-2); border: var(--finora-border-width) solid transparent; border-radius: var(--finora-radius-sm); font: 500 var(--finora-font-size-body)/1 var(--finora-font-family); text-decoration: none; cursor: pointer; }
 .finora-button--primary { color: var(--finora-color-surface); background: var(--finora-color-primary); }
 .finora-button--primary:hover { background: var(--finora-color-primary-hover); }
 .finora-button--secondary { color: var(--finora-color-primary); background: var(--finora-color-surface); border-color: var(--finora-color-border); }
-.finora-input { width: 100%; min-height: 42px; padding: 0 12px; color: var(--finora-color-text); background: var(--finora-color-surface); border: var(--finora-border-width) solid var(--finora-color-border); border-radius: var(--finora-radius-sm); font: var(--finora-font-size-body) var(--finora-font-family); }
-.finora-input:focus-visible, .finora-button:focus-visible, .finora-nav-item:focus-visible { outline: 3px solid var(--finora-color-powder); outline-offset: 2px; }
-.finora-table { width: 100%; border-collapse: collapse; font-variant-numeric: var(--finora-font-variant-numeric); }
-.finora-table th, .finora-table td { padding: 12px 16px; text-align: left; border-bottom: var(--finora-border-width) solid var(--finora-color-border); }
-.finora-table th { color: var(--finora-color-text-secondary); font-size: var(--finora-font-size-caption); font-weight: var(--finora-font-weight-medium); }
-.finora-status { display: inline-flex; padding: 4px 8px; border-radius: 999px; background: var(--finora-color-surface-soft); color: var(--finora-color-primary); font-size: var(--finora-font-size-caption); font-weight: var(--finora-font-weight-medium); }
-.finora-nav-item { display: inline-flex; padding: 10px 12px; border-radius: var(--finora-radius-sm); color: var(--finora-color-text-secondary); text-decoration: none; }
-.finora-nav-item[aria-current="page"] { color: var(--finora-color-primary); background: var(--finora-color-surface-soft); font-weight: var(--finora-font-weight-semibold); }
-.finora-value { font-variant-numeric: var(--finora-font-variant-numeric); }
-.finora-value--positive { color: var(--finora-color-positive); }
-.finora-value--negative { color: var(--finora-color-negative); }
-.finora-empty-state, .finora-loading-state { padding: var(--finora-space-4); color: var(--finora-color-text-secondary); text-align: center; background: var(--finora-color-surface-soft); border-radius: var(--finora-radius-md); }
-
-@media (max-width: 600px) { .finora-page { width: min(calc(100% - 2 * var(--finora-space-2)), var(--finora-container-sm)); } }

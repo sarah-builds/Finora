@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import { Menu, X, UserRound } from "lucide-react";
 import { api } from "../api";
@@ -12,6 +12,7 @@ export default function Navbar() {
   const [open, setOpen] = useState(false);
   const [user, setUser] = useState(null);
   const [checking, setChecking] = useState(true);
+  const toggle = useRef(null);
   const { pathname } = useLocation();
 
   useEffect(() => {
@@ -29,7 +30,9 @@ export default function Navbar() {
   useEffect(() => { setOpen(false); }, [pathname]);
   useEffect(() => {
     if (!open) return;
-    const onKey = (event) => { if (event.key === "Escape") setOpen(false); };
+    const onKey = (event) => {
+      if (event.key === "Escape") { setOpen(false); toggle.current?.focus(); }
+    };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [open]);
@@ -55,7 +58,7 @@ export default function Navbar() {
         {user && !user.isGuest && <span className="finora-nav-profile"><UserRound size={16} aria-hidden="true" />{user.name}</span>}
         {primary}
       </div>
-      <button type="button" className="finora-nav-toggle" aria-label={open ? "Close navigation" : "Toggle navigation"}
+      <button ref={toggle} type="button" className="finora-nav-toggle" aria-label={open ? "Close navigation" : "Toggle navigation"}
         aria-expanded={open} aria-controls="site-links" onClick={() => setOpen(!open)}>
         {open ? <X size={22} aria-hidden="true" /> : <Menu size={22} aria-hidden="true" />}
       </button>

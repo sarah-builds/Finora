@@ -122,3 +122,16 @@ img, svg { max-width: 100%; }
   .finora-overview-lower { grid-template-columns: minmax(0, 1fr); }
   .finora-overview-chart { height: 170px; }
 }
+
+.finora-skip-link {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: 1000;
+  padding: 10px 16px;
+  border-radius: var(--finora-radius-sm);
+  background: var(--finora-color-primary);
+  color: white;
+  transform: translateY(-160%);
+}
+.finora-skip-link:focus { transform: translateY(0); color: white; }

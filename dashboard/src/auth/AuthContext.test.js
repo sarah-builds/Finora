@@ -31,3 +31,10 @@ test("a session check outage offers retry without creating a guest", async () =>
   expect(await screen.findByText("Workspace for Alice")).toBeInTheDocument();
   expect(api.post).not.toHaveBeenCalled();
 });
+
+test("an expired guest session explains the loss of temporary access", async () => {
+  api.get.mockResolvedValueOnce({ data: { user: { name: "Guest", isGuest: true, expiresAt: "2000-01-01T00:00:00Z" } } });
+  render(<AuthProvider><PrivateView /></AuthProvider>);
+  expect(await screen.findByRole("alert")).toHaveTextContent("Your guest session has ended");
+  expect(screen.getByRole("button", { name: "Continue as Guest" })).toBeInTheDocument();
+});
