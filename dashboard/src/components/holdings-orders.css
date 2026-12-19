@@ -1,0 +1,50 @@
+.finora-record-summary {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 0 0 22px;
+  border: 1px solid var(--finora-color-border);
+  border-radius: var(--finora-radius-lg);
+  background: var(--finora-color-surface);
+  overflow: hidden;
+}
+.finora-record-summary > div { padding: 18px; border-right: 1px solid var(--finora-color-border); }
+.finora-record-summary > div:last-child { border-right: 0; }
+.finora-record-summary span { display: block; color: var(--finora-color-text-secondary); font-size: 13px; }
+.finora-record-summary strong { display: block; margin-top: 6px; font-size: clamp(17px, 1.5vw, 23px); font-variant-numeric: tabular-nums; }
+.finora-record-table .finora-record-caption { padding: 14px; text-align: left; font-size: 16px; font-weight: 650; }
+.finora-record-table .record-number { text-align: right; font-variant-numeric: tabular-nums; }
+.finora-record-table tbody tr:last-child td { border-bottom: 0; }
+.finora-record-table td b { font-weight: 650; }
+.finora-record-table button:disabled { opacity: .55; cursor: not-allowed; }
+.finora-order-filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+.finora-order-filters button {
+  padding: 8px 15px;
+  border: 1px solid var(--finora-color-border);
+  border-radius: var(--finora-radius-sm);
+  background: var(--finora-color-surface);
+  color: var(--finora-color-primary);
+  font-weight: 600;
+}
+.finora-order-filters button[aria-pressed="true"] { background: var(--finora-color-primary); color: white; border-color: var(--finora-color-primary); }
+.finora-order-side { display: inline-block; padding: 3px 8px; border-radius: 5px; font-weight: 600; }
+.finora-order-side.buy { background: #e5f3ed; color: #226044; }
+.finora-order-side.sell { background: var(--finora-color-surface-soft); color: var(--finora-color-primary); }
+.finora-load-orders { margin-top: 14px; }
+@media (max-width: 900px) {
+  .finora-record-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .finora-record-summary > div:nth-child(2) { border-right: 0; }
+  .finora-record-summary > div:nth-child(-n+2) { border-bottom: 1px solid var(--finora-color-border); }
+}
+@media (max-width: 700px) {
+  .finora-record-table { border: 0; background: transparent; overflow: visible; }
+  .finora-record-table table, .finora-record-table tbody, .finora-record-table tr, .finora-record-table td { display: block; white-space: normal; }
+  .finora-record-table .finora-record-caption { display: block; padding: 0 0 10px; }
+  .finora-record-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .finora-record-table tr { padding: 12px 14px; margin-bottom: 12px; border: 1px solid var(--finora-color-border); border-radius: var(--finora-radius-md); background: var(--finora-color-surface); }
+  .finora-record-table td, .finora-record-table tbody tr:last-child td { display: grid; grid-template-columns: minmax(100px, 42%) minmax(0, 1fr); gap: 4px 10px; padding: 7px 0; border-bottom: 1px solid var(--finora-color-border); text-align: right; overflow-wrap: anywhere; }
+  .finora-record-table td::before { content: attr(data-label); grid-column: 1; grid-row: 1 / span 2; text-align: left; color: var(--finora-color-text-secondary); font-weight: 600; }
+  .finora-record-table td > small { grid-column: 2; }
+  .finora-record-table td > button, .finora-record-table td > .finora-order-side { justify-self: end; }
+  .finora-record-table td:last-child { border-bottom: 0; }
+  .finora-record-summary > div { padding: 12px; }
+}

@@ -1,0 +1,74 @@
+.finora-finance-page { min-width: 0; }
+.finora-wallet-overview { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.5fr); gap: 14px; margin-bottom: 20px; }
+.finora-wallet-balance, .finora-wallet-totals, .finora-analytics-metrics, .finora-finance-section {
+  border: 1px solid var(--finora-color-border);
+  border-radius: var(--finora-radius-lg);
+  background: var(--finora-color-surface);
+}
+.finora-wallet-balance { padding: clamp(20px, 3vw, 32px); background: var(--finora-color-surface-soft); }
+.finora-wallet-balance span, .finora-wallet-balance small, .finora-wallet-totals span, .finora-analytics-metrics span {
+  display: block; color: var(--finora-color-text-secondary); font-size: 13px;
+}
+.finora-wallet-balance strong { display: block; margin: 8px 0; font-size: clamp(27px, 3.2vw, 42px); color: var(--finora-color-primary); }
+.finora-wallet-totals { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: center; padding: 16px 0; }
+.finora-wallet-totals > div { min-width: 0; padding: 8px 16px; border-right: 1px solid var(--finora-color-border); }
+.finora-wallet-totals > div:last-child { border-right: 0; }
+.finora-wallet-totals strong, .finora-analytics-metrics strong, .finora-ledger-amount {
+  font-variant-numeric: tabular-nums; overflow-wrap: anywhere;
+}
+.finora-wallet-totals strong, .finora-analytics-metrics strong { display: block; margin-top: 6px; font-size: clamp(17px, 1.5vw, 23px); }
+.finora-wallet-balance strong { font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.finora-finance-section { min-width: 0; padding: clamp(16px, 2vw, 24px); margin-top: 16px; }
+.finora-finance-heading h2 { margin: 0; font-size: clamp(19px, 2vw, 25px); letter-spacing: -.025em; }
+.finora-finance-heading p { margin: 4px 0 16px; font-size: 13px; }
+.finora-finance-caption { text-align: left; padding: 12px 14px; font-weight: 600; }
+.finora-wallet-table .finora-ledger-amount { text-align: right; }
+.finora-ledger-type { display: inline-block; border-radius: 5px; padding: 3px 8px; font-weight: 600; }
+.finora-ledger-type.credit { background: #e5f3ed; color: #226044; }
+.finora-ledger-type.debit { background: #fbece8; color: #93442d; }
+.finora-ledger-amount.credit { color: #226044; }
+.finora-ledger-amount.debit { color: #93442d; }
+.finora-finance-more { margin-top: 14px; }
+.finora-analytics-metrics { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); overflow: hidden; }
+.finora-analytics-metrics > div { min-width: 0; padding: 16px; border-right: 1px solid var(--finora-color-border); }
+.finora-analytics-metrics > div:last-child { border-right: 0; }
+.finora-analytics-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); gap: 16px; }
+.finora-finance-chart { position: relative; width: 100%; }
+.finora-line-chart { height: clamp(210px, 26vw, 330px); }
+.finora-allocation-chart { position: relative; height: 210px; max-width: 280px; margin: 0 auto 12px; }
+.finora-bar-chart { height: 240px; margin-bottom: 14px; }
+.finora-chart-note { font-size: 12px; margin-bottom: 0; }
+.finora-finance-list { list-style: none; margin: 0; padding: 0; }
+.finora-finance-list li { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--finora-color-border); font-size: 13px; }
+.finora-finance-list li:last-child { border-bottom: 0; }
+.finora-finance-list span { display: inline-flex; align-items: center; gap: 8px; }
+.finora-finance-list i { width: 10px; height: 10px; border-radius: 2px; }
+.finora-finance-list strong { font-variant-numeric: tabular-nums; }
+.finora-ranking-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.finora-ranking-grid h3 { margin: 4px 0 8px; font-size: 15px; }
+@media (max-width: 1150px) {
+  .finora-wallet-overview { grid-template-columns: minmax(0, 1fr); }
+  .finora-analytics-metrics { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .finora-analytics-metrics > div:nth-child(3) { border-right: 0; }
+  .finora-analytics-metrics > div:nth-child(n+4) { border-top: 1px solid var(--finora-color-border); }
+}
+@media (max-width: 950px) {
+  .finora-analytics-grid { grid-template-columns: minmax(0, 1fr); gap: 0; }
+}
+@media (max-width: 600px) {
+  .finora-wallet-totals { grid-template-columns: minmax(0, 1fr); padding: 4px 16px; }
+  .finora-wallet-totals > div { padding: 10px 0; border-right: 0; border-bottom: 1px solid var(--finora-color-border); }
+  .finora-wallet-totals > div:last-child { border-bottom: 0; }
+  .finora-analytics-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .finora-analytics-metrics > div { padding: 12px; border-top: 0 !important; border-right: 1px solid var(--finora-color-border) !important; }
+  .finora-analytics-metrics > div:nth-child(even) { border-right: 0 !important; }
+  .finora-analytics-metrics > div:nth-child(n+3) { border-top: 1px solid var(--finora-color-border) !important; }
+  .finora-ranking-grid { grid-template-columns: minmax(0, 1fr); }
+  .finora-wallet-table { border: 0; overflow: visible; background: transparent; }
+  .finora-wallet-table table, .finora-wallet-table tbody, .finora-wallet-table tr, .finora-wallet-table td { display: block; white-space: normal; }
+  .finora-wallet-table .finora-finance-caption { display: block; padding: 0 0 10px; }
+  .finora-wallet-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .finora-wallet-table tr { padding: 10px 14px; margin-bottom: 10px; border: 1px solid var(--finora-color-border); border-radius: var(--finora-radius-md); background: var(--finora-color-surface); }
+  .finora-wallet-table td, .finora-wallet-table .finora-ledger-amount { display: flex; justify-content: space-between; gap: 10px; padding: 6px 0; text-align: right; overflow-wrap: anywhere; }
+  .finora-wallet-table td::before { content: attr(data-label); flex-shrink: 0; text-align: left; color: var(--finora-color-text-secondary); font-weight: 600; }
+}

@@ -1,22 +1,18 @@
 import React, { useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
+import { Chart as ChartJS, CategoryScale, LinearScale, PointElement, LineElement, Tooltip, Legend } from "chart.js";
 import { Line } from "react-chartjs-2";
 import { api } from "../api";
+import { stockHistory } from "../trading/stockHistory";
 import { useTradingData } from "./GeneralContext";
-import QuoteSource from "./QuoteSource";
+import QuoteSource, { marketTime } from "./QuoteSource";
+import QuoteChange from "./QuoteChange";
 import { money } from "../trading/format";
+import "./stock-workspace.css";
 
-const historyCache = new Map();
-function candles(symbol, period) {
-  const key = symbol + ":" + period;
-  const cached = historyCache.get(key);
-  if (cached && Date.now() - cached.at < 60000) return cached.promise;
-  const promise = api.get("/api/stocks/" + encodeURIComponent(symbol) + "/candles", { params: { period } })
-    .then((r) => r.data).catch((e) => { historyCache.delete(key); throw e; });
-  historyCache.set(key, { at: Date.now(), promise });
-  return promise;
-}
+ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, Tooltip, Legend);
 const periods = ["1D", "1W", "1M", "3M", "6M", "1Y", "ALL"];
+
 export default function StockDetail() {
   const { symbol } = useParams();
   const { watchlist, holdings, version, openTrade, changeWatchlist, loading, error: dataError, refresh } =
@@ -26,11 +22,12 @@ export default function StockDetail() {
   const [period, setPeriod] = useState("1M");
   const [error, setError] = useState("");
   const [chartError, setChartError] = useState(false);
+  const [chartAttempt, setChartAttempt] = useState(0);
   const [actionError, setActionError] = useState("");
   const [busy, setBusy] = useState(false);
   useEffect(() => {
     let active = true;
-    setDetail(null); setError("");
+    setDetail(null); setError(""); setActionError("");
     api.get("/api/stocks/" + encodeURIComponent(symbol)).then(({ data }) => { if (active) setDetail(data); })
       .catch(() => { if (active) setError("Unable to load this stock."); });
     return () => { active = false; };
@@ -38,11 +35,11 @@ export default function StockDetail() {
   useEffect(() => {
     let active = true;
     setHistory(null); setChartError(false);
-    candles(symbol, period).then((data) => { if (active) setHistory(data); })
+    stockHistory(symbol, period).then((data) => { if (active) setHistory(data); })
       .catch(() => { if (active) setChartError(true); });
     return () => { active = false; };
-  }, [symbol, period]);
-  if (error) return <p role="alert">{error}</p>;
+  }, [symbol, period, chartAttempt]);
+  if (error) return <p role="alert">{error} <button onClick={refresh}>Retry</button></p>;
   if (!detail) return <p role="status">Loading stock…</p>;
   const i = detail.instrument, q = detail.quote;
   const saved = watchlist.some((w) => w.symbol === i.symbol);
@@ -54,28 +51,46 @@ export default function StockDetail() {
     catch (err) { setActionError(err.response?.data?.error || "Unable to update watchlist."); }
     finally { setBusy(false); }
   }
-  const chart = history && { labels: history.candles.map((c) => new Date(c.timestamp).toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata" })),
-    datasets: [{ label: "Daily close (INR)", data: history.candles.map((c) => c.closePaise / 100),
-      borderColor: "#17466F", backgroundColor: "#79AFC3", pointRadius: 3 }] };
-  return <div className="finora-stock-detail">
-    <h2>{i.companyName}</h2><p>{i.symbol} · {i.exchange} · {i.assetType} · {i.currency}</p>
-    <h3>{money(q?.pricePaise)}</h3>
-    <p>{q?.changePercent == null ? "Daily change unavailable" : "Daily change " + money(q.changePaise) + " · " + q.changePercent.toFixed(2) + "%"}</p>
-    <QuoteSource quote={q} />
-    {dataError && <p role="alert">{dataError} <button onClick={refresh}>Retry</button></p>}
-    <div className="finora-watch-actions">
-      <button disabled={busy || loading || !!dataError} onClick={toggle}>{saved ? "Remove from watchlist" : "Add to watchlist"}</button>
-      <button disabled={!q?.tradeable} onClick={() => openTrade(i.symbol, "BUY", q)}>Buy</button>
-      {owned > 0 && <button disabled={!q?.tradeable} onClick={() => openTrade(i.symbol, "SELL", q)}>Sell</button>}
+  const candles = (history?.candles || []).filter((c) => Number.isFinite(c.closePaise) && Number.isFinite(Date.parse(c.timestamp)));
+  const chart = { labels: candles.map((c) => new Date(c.timestamp).toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata" })),
+    datasets: [{ label: "Close (INR)", data: candles.map((c) => c.closePaise / 100),
+      borderColor: "#17466F", backgroundColor: "#79AFC3", pointRadius: candles.length > 30 ? 0 : 3, tension: 0 }] };
+  return <div className="finora-stock-workspace finora-stock-detail">
+    <Link className="finora-back-link" to="/watchlist">← Back to watchlist</Link>
+    <header className="finora-workspace-heading">
+      <span className="finora-eyebrow">{i.symbol} · {i.exchange} · {i.currency}</span>
+      <h1>{i.companyName}</h1><p>{i.assetType}</p>
+    </header>
+    <div className="finora-stock-detail-grid">
+      <section className="finora-history-panel">
+        <div className="finora-workspace-section-heading"><h2>Price history</h2><span>Closing prices</span></div>
+        <div className="finora-periods" aria-label="Chart period">
+          {periods.map((p) => <button key={p} type="button" aria-pressed={p === period} onClick={() => setPeriod(p)}>{p}</button>)}
+        </div>
+        {chartError ? <p role="alert">Price history is unavailable. <button onClick={() => setChartAttempt(chartAttempt + 1)}>Retry</button></p> :
+          !history ? <p role="status">Loading price history…</p> : !candles.length ? <p>No candles available for this period.</p> : <>
+            <div className="finora-history-chart" role="img" aria-label={i.symbol + " closing price history"}>
+              <Line data={chart} options={{ responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } },
+                scales: { y: { ticks: { callback: (v) => "₹" + Number(v).toLocaleString("en-IN") } } } }} />
+            </div>
+            <p className="finora-history-source">{history.provider === "demo" ? "Simulated history · " : ""}{history.source || "Source unavailable"} · {history.frequency} · Latest {marketTime(history.latestTimestamp)}</p>
+          </>}
+      </section>
+      <aside className="finora-quote-panel">
+        <span className="finora-eyebrow">Available quote</span>
+        <strong className="finora-detail-price">{money(q?.pricePaise)}</strong>
+        <div><span className="finora-detail-label">Daily change</span><QuoteChange quote={q} /></div>
+        <QuoteSource quote={q} />
+        {dataError && <p role="alert">{dataError} <button onClick={refresh}>Retry</button></p>}
+        <div className="finora-detail-actions">
+          <button className="finora-stock-primary" disabled={!q?.tradeable} onClick={() => openTrade(i.symbol, "BUY", q)}>Buy</button>
+          <button disabled={!q?.tradeable || !owned || loading} onClick={() => openTrade(i.symbol, "SELL", q)}>Sell</button>
+          <button disabled={busy || loading || !!dataError} onClick={toggle}>{saved ? "Remove from watchlist" : "Add to watchlist"}</button>
+        </div>
+        {owned > 0 && <p className="finora-detail-label">Owned shares · {owned}</p>}
+        {actionError && <p role="alert">{actionError}</p>}
+        {!q?.tradeable && <p className="finora-detail-label">Trading requires an available, valid quote.</p>}
+      </aside>
     </div>
-    {actionError && <p role="alert">{actionError}</p>}
-    <section className="finora-panel"><h3>Price history</h3>
-      <div className="finora-watch-actions">{periods.map((p) => <button key={p} aria-pressed={p === period} onClick={() => setPeriod(p)}>{p}</button>)}</div>
-      {chartError ? <p role="alert">Price history is unavailable.</p> : !history ? <p role="status">Loading candles…</p> :
-        !history.candles.length ? <p>No candles available for this period.</p> : <>
-          <p>{history.source} · {history.frequency} · Latest {history.latestTimestamp ? new Date(history.latestTimestamp).toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata" }) : "—"}</p>
-          <Line data={chart} options={{ responsive: true }} />
-        </>}
-    </section>
   </div>;
 }

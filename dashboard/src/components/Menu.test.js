@@ -1,5 +1,5 @@
 import React from "react";
-import { render, screen, fireEvent } from "@testing-library/react";
+import { render, screen, fireEvent, within } from "@testing-library/react";
 import Menu, { DashboardNav } from "./Menu";
 
 const mockLogout = jest.fn();
@@ -8,7 +8,7 @@ jest.mock("react-router-dom", () => ({ NavLink: ({ to, children }) => <a href={t
 test("brand and website links return to the website and profile offers logout", () => {
   render(<><Menu /><DashboardNav /></>);
   expect(screen.getByRole("link", { name: "Finora" })).toHaveAttribute("href", "http://localhost:3000/");
-  expect(screen.getAllByRole("link").map((link) => link.textContent).slice(1)).toEqual([
+  expect(within(screen.getByRole("navigation", { name: "Dashboard navigation" })).getAllByRole("link").map((link) => link.textContent)).toEqual([
     "Overview", "Watchlist", "Holdings", "Orders", "Funds", "Analytics",
   ]);
   fireEvent.click(screen.getByRole("button", { name: /Alice Example/ }));

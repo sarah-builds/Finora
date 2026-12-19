@@ -1,18 +1,29 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { NavLink } from "react-router-dom";
+import DashboardOutlined from "@mui/icons-material/DashboardOutlined";
+import BookmarkBorder from "@mui/icons-material/BookmarkBorder";
+import WorkOutline from "@mui/icons-material/WorkOutlineOutlined";
+import ReceiptLongOutlined from "@mui/icons-material/ReceiptLongOutlined";
+import AccountBalanceWalletOutlined from "@mui/icons-material/AccountBalanceWalletOutlined";
+import DonutLargeOutlined from "@mui/icons-material/DonutLargeOutlined";
+import SearchOutlined from "@mui/icons-material/SearchOutlined";
+import ExpandMore from "@mui/icons-material/ExpandMore";
 import { useAuth } from "../auth/AuthContext";
-import { api, websiteUrl, signUpDestination } from "../api";
-import { money } from "../trading/format";
+import { websiteUrl, signUpDestination } from "../api";
 
-const links = [["/", "Overview"], ["/watchlist", "Watchlist"], ["/holdings", "Holdings"],
-  ["/orders", "Orders"], ["/funds", "Funds"], ["/analytics", "Analytics"]];
+const links = [["/", "Overview", DashboardOutlined], ["/watchlist", "Watchlist", BookmarkBorder],
+  ["/holdings", "Holdings", WorkOutline], ["/orders", "Orders", ReceiptLongOutlined],
+  ["/funds", "Funds", AccountBalanceWalletOutlined], ["/analytics", "Analytics", DonutLargeOutlined]];
 
 export function DashboardNav() {
-  return <nav className="finora-dashboard-nav" aria-label="Dashboard navigation"><ul>
-    {links.map(([path, label]) => <li key={path}>
-      <NavLink to={path} end={path === "/"} className={({ isActive }) => isActive ? "menu selected" : "menu"}>{label}</NavLink>
-    </li>)}
-  </ul></nav>;
+  return <nav className="finora-dashboard-nav" aria-label="Dashboard navigation">
+    <span className="finora-sidebar-label">Workspace</span>
+    <ul>{links.map(([path, label, Icon]) => <li key={path}>
+      <NavLink to={path} end={path === "/"} className={({ isActive }) => isActive ? "menu selected" : "menu"}>
+        <Icon fontSize="small" aria-hidden="true" />{label}
+      </NavLink>
+    </li>)}</ul>
+  </nav>;
 }
 
 export default function Menu() {
@@ -20,39 +31,41 @@ export default function Menu() {
   const [open, setOpen] = useState(false);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
-  const [balance, setBalance] = useState(null);
+  const profile = useRef(null);
+  const trigger = useRef(null);
   useEffect(() => {
-    if (!user.isGuest) return;
-    let active = true;
-    function update() {
-      api.get("/api/wallet").then(({ data }) => { if (active) setBalance(data.availableBalancePaise); })
-        .catch(() => { if (active) setBalance(null); });
+    if (!open) return;
+    function outside(event) { if (!profile.current?.contains(event.target)) setOpen(false); }
+    function key(event) {
+      if (event.key === "Escape") { setOpen(false); trigger.current?.focus(); }
     }
-    update();
-    window.addEventListener("finora-wallet-changed", update);
-    return () => { active = false; window.removeEventListener("finora-wallet-changed", update); };
-  }, [user.isGuest]);
-  const initials = user.isGuest ? "G" : user.name.trim().split(/\s+/).slice(0, 2).map((part) => part[0].toUpperCase()).join("");
+    document.addEventListener("pointerdown", outside);
+    document.addEventListener("keydown", key);
+    return () => {
+      document.removeEventListener("pointerdown", outside);
+      document.removeEventListener("keydown", key);
+    };
+  }, [open]);
+  const initials = user.isGuest ? "G" : (user.name || "User").trim().split(/\s+/).slice(0, 2).map((part) => part[0].toUpperCase()).join("");
   async function signOut() {
     if (busy) return;
     setBusy(true);
     try { await logout(); } catch { setError("Unable to sign out. Please try again."); setBusy(false); }
   }
-  return <div className="menu-container">
+  return <div className="finora-topbar-inner">
     <a href={websiteUrl} className="finora-dashboard-brand"><img src="/finora-logo.svg" alt="Finora" /></a>
-    <div className="menus">
-      <div className="finora-profile">
-        <button className="profile" type="button" aria-expanded={open} onClick={() => setOpen(!open)}>
-          <span className="avatar">{initials}</span><span className="username">{user.isGuest ? "Guest Demo" : user.name}</span>
-        </button>
-        {user.isGuest && <small className="finora-guest-balance">{money(balance)} virtual funds</small>}
-        {open && <div className="finora-profile-menu">
-          <a href={websiteUrl}>Visit Website</a>
-          {user.isGuest && <a href={signUpDestination()}>Create permanent account</a>}
-          <button type="button" disabled={busy} onClick={signOut}>{busy ? "Signing out…" : "Logout"}</button>
-          {error && <p role="alert">{error}</p>}
-        </div>}
-      </div>
+    <NavLink className="finora-top-search" to="/watchlist?search=1"><SearchOutlined fontSize="small" aria-hidden="true" /> <span>Search stocks</span></NavLink>
+    <div className="finora-profile" ref={profile}>
+      <button className="profile" type="button" ref={trigger} aria-expanded={open} aria-controls="profile-options" onClick={() => setOpen(!open)}>
+        <span className="avatar">{initials}</span><span className="username">{user.isGuest ? "Guest Demo" : user.name}</span>
+        <ExpandMore fontSize="small" aria-hidden="true" />
+      </button>
+      {open && <div className="finora-profile-menu" id="profile-options">
+        <a href={websiteUrl}>Visit Website</a>
+        {user.isGuest && <a href={signUpDestination()}>Create permanent account</a>}
+        <button type="button" disabled={busy} onClick={signOut}>{busy ? "Signing out…" : "Logout"}</button>
+        {error && <p role="alert">{error}</p>}
+      </div>}
     </div>
   </div>;
 }

@@ -1,0 +1,29 @@
+.finora-final-cta {
+  background: var(--finora-color-powder);
+  border-block: 1px solid var(--finora-color-border);
+}
+.finora-final-cta-inner {
+  width: min(calc(100% - 3rem), var(--finora-container-lg));
+  margin-inline: auto;
+  padding-block: clamp(2rem, 4vw, 3.5rem);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem 3rem;
+}
+.finora-final-cta h2 {
+  margin: 0 0 .55rem;
+  font-size: clamp(1.6rem, 3vw, 2.4rem);
+  font-weight: 700;
+  letter-spacing: -.04em;
+}
+.finora-final-cta p { margin: 0; font-size: 1rem; }
+.finora-final-cta-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; }
+.finora-final-cta-actions > a { font-size: .9375rem; font-weight: 600; text-underline-offset: 3px; }
+@media (max-width: 850px) {
+  .finora-final-cta-inner { align-items: flex-start; flex-direction: column; }
+}
+@media (max-width: 600px) {
+  .finora-final-cta-inner { width: calc(100% - 2rem); }
+  .finora-final-cta-actions { align-items: flex-start; flex-direction: column; }
+}

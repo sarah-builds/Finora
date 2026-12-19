@@ -1,14 +1,10 @@
-import React from 'react'
-import Hero from './Hero'
-import Brokerage from './Brokerage'
-import OpenAccount from '../OpenAccount'
+import React from "react";
+import DemoButton from "../DemoButton";
 
 export default function PricingPage() {
-  return (
-    <>
-    <Hero/>
-    <OpenAccount/>
-    <Brokerage/>
-    </>
-  )
+  return <main className="finora-content-section">
+    <h1>Paper trading and pricing</h1>
+    <p>Finora uses virtual funds for simulated orders. There are no real brokerage transactions or deposits.</p>
+    <DemoButton />
+  </main>;
 }

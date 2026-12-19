@@ -1,21 +1,19 @@
 import React from "react";
 import { Link } from "react-router-dom";
+import DemoButton from "./DemoButton";
+import "./final-cta.css";
 
 export default function OpenAccount() {
-  return (
-    <div className="container p-5 mb-5">
-      <div className="row text-center">
-        <h1 className="mt-5">Open a Finora account</h1>
-        <p>
-          Create an account to practice with a virtual wallet.
-        </p>
-        <Link to="/signup"
-          className="p-2 btn btn-primary fs-5 mb-5"
-          style={{ width: "20%", margin: "0 auto" }}
-        >
-          Signup Now
-        </Link>
+  return <section className="finora-final-cta" aria-labelledby="final-cta-heading">
+    <div className="finora-final-cta-inner">
+      <div>
+        <h2 id="final-cta-heading">Ready to make your first virtual trade?</h2>
+        <p>Explore stocks, practise with virtual funds and discover how your portfolio works.</p>
+      </div>
+      <div className="finora-final-cta-actions">
+        <DemoButton label="Try Finora Free" />
+        <Link to="/signup">Create a Permanent Account</Link>
       </div>
     </div>
-  );
+  </section>;
 }

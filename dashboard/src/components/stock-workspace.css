@@ -1,0 +1,102 @@
+.finora-stock-workspace { min-width: 0; }
+.finora-workspace-heading { margin-bottom: 20px; }
+.finora-workspace-heading h1 { margin: 4px 0; font-size: clamp(28px, 3vw, 40px); font-weight: 650; letter-spacing: -.04em; }
+.finora-workspace-heading p { margin: 0; }
+.finora-stock-search-panel, .finora-saved-panel, .finora-history-panel, .finora-quote-panel {
+  min-width: 0;
+  padding: clamp(16px, 2vw, 24px);
+  background: var(--finora-color-surface);
+  border: 1px solid var(--finora-color-border);
+  border-radius: var(--finora-radius-lg);
+}
+.finora-stock-search-panel { background: var(--finora-color-surface-soft); }
+.finora-stock-search-panel label, .finora-detail-label {
+  display: block;
+  color: var(--finora-color-text-secondary);
+  font-size: 13px;
+  font-weight: 600;
+}
+.finora-stock-search-input {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 7px;
+  padding: 0 12px;
+  min-height: 44px;
+  color: var(--finora-color-text-secondary);
+  background: var(--finora-color-surface);
+  border: 1px solid var(--finora-color-border);
+  border-radius: var(--finora-radius-md);
+}
+.finora-stock-search-input:focus-within { outline: 2px solid var(--finora-color-primary); outline-offset: 2px; }
+.finora-stock-search-input input { flex: 1; min-width: 0; padding: 10px 0; border: 0; outline: 0; background: transparent; color: var(--finora-color-text); }
+.finora-stock-search-input button, .finora-stock-row-actions button, .finora-suggestion-row button,
+.finora-detail-actions button, .finora-periods button, .finora-stock-empty button {
+  border: 1px solid var(--finora-color-border);
+  border-radius: var(--finora-radius-sm);
+  background: var(--finora-color-surface);
+  color: var(--finora-color-primary);
+  font-size: 13px;
+  font-weight: 600;
+  padding: 7px 12px;
+}
+.finora-stock-search-input button { border: 0; padding: 5px; }
+.finora-stock-suggestions { margin-top: 10px; padding: 4px 12px; border: 1px solid var(--finora-color-border); border-radius: var(--finora-radius-md); background: var(--finora-color-surface); }
+.finora-suggestion-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 10px 0; }
+.finora-suggestion-row + .finora-suggestion-row { border-top: 1px solid var(--finora-color-border); }
+.finora-suggestion-row a, .finora-stock-name { text-decoration: none; color: var(--finora-color-primary); }
+.finora-suggestion-row a:hover, .finora-stock-name:hover, .finora-back-link:hover { text-decoration: underline; }
+.finora-suggestion-row small, .finora-stock-name small { display: block; color: var(--finora-color-text-secondary); font-size: 12px; font-weight: 400; }
+.finora-saved-panel { margin-top: 16px; }
+.finora-workspace-section-heading { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+.finora-workspace-section-heading h2 { margin: 0; font-size: 20px; font-weight: 650; }
+.finora-workspace-section-heading > span { color: var(--finora-color-text-secondary); font-size: 12px; }
+.finora-stock-empty { display: grid; justify-items: center; text-align: center; padding: 28px 12px; background: var(--finora-color-background); border: 1px dashed var(--finora-color-border); border-radius: var(--finora-radius-md); }
+.finora-stock-empty > svg { color: var(--finora-color-primary); }
+.finora-stock-empty h3 { margin: 8px 0 0; font-size: 17px; }
+.finora-stock-empty p { margin: 5px 0 12px; font-size: 14px; }
+.finora-stock-rows { list-style: none; padding: 0; margin: 0; }
+.finora-stock-row {
+  display: grid;
+  grid-template-columns: minmax(100px, 1fr) minmax(145px, 1.35fr) 96px auto;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 0;
+  border-top: 1px solid var(--finora-color-border);
+}
+.finora-stock-name strong { font-size: 15px; }
+.finora-stock-quote > strong, .finora-detail-price { display: block; font-variant-numeric: var(--finora-font-variant-numeric); }
+.finora-quote-change { display: inline-flex; flex-wrap: wrap; gap: 5px; color: var(--finora-color-text-secondary); font-size: 13px; font-variant-numeric: var(--finora-font-variant-numeric); }
+.finora-quote-change.positive { color: #126b55; }
+.finora-quote-change.negative { color: #a83232; }
+.finora-stock-trend { min-width: 0; width: 96px; text-align: center; }
+.finora-stock-trend small, .finora-quote-source { display: block; color: var(--finora-color-text-secondary); font-size: 11px; overflow-wrap: anywhere; }
+.finora-sparkline { position: relative; height: 34px; }
+.finora-stock-row-actions, .finora-detail-actions, .finora-periods { display: flex; flex-wrap: wrap; gap: 6px; }
+.finora-stock-row-actions .finora-stock-primary, .finora-detail-actions .finora-stock-primary {
+  border-color: var(--finora-color-primary); background: var(--finora-color-primary); color: white;
+}
+.finora-back-link { display: inline-block; margin-bottom: 12px; color: var(--finora-color-primary); font-size: 13px; text-decoration: none; }
+.finora-stock-detail-grid { display: grid; grid-template-columns: minmax(0, 1.8fr) minmax(240px, .8fr); gap: 16px; align-items: start; }
+.finora-periods { margin-bottom: 16px; }
+.finora-periods button[aria-pressed="true"] { background: var(--finora-color-powder); border-color: var(--finora-color-teal); }
+.finora-history-chart { position: relative; height: clamp(220px, 28vw, 360px); }
+.finora-history-source { margin-bottom: 0; font-size: 12px; }
+.finora-detail-price { margin: 8px 0; color: var(--finora-color-text); font-size: clamp(26px, 2.5vw, 36px); font-weight: 650; }
+.finora-quote-panel .finora-quote-source { margin-top: 8px; }
+.finora-detail-actions { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--finora-color-border); }
+@media (max-width: 1200px) {
+  .finora-stock-row { grid-template-columns: minmax(95px, 1fr) minmax(130px, 1.3fr) 85px; }
+  .finora-stock-trend { width: 85px; }
+  .finora-stock-row-actions { grid-column: 1 / -1; }
+}
+@media (max-width: 700px) {
+  .finora-stock-detail-grid { grid-template-columns: minmax(0, 1fr); }
+  .finora-quote-panel { grid-row: 1; }
+  .finora-stock-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .finora-stock-trend { width: 96px; }
+  .finora-stock-row-actions { grid-column: auto; justify-content: flex-end; }
+  .finora-suggestion-row { grid-template-columns: minmax(0, 1fr) auto; }
+  .finora-suggestion-row > div { grid-column: 1; grid-row: 2; }
+  .finora-suggestion-row > button { grid-column: 2; grid-row: 1 / 3; }
+}

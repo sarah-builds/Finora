@@ -1,24 +1,20 @@
-import React from 'react'
-import Awards from './Awards'
-import Hero from './Hero'
-import Stats from './Stats'
-import Pricing from './Pricing'
-import Education from './Education'
-import OpenAccount from '../OpenAccount'
-import Footer from '../Footer'
-import Navbar from '../Navbar'
+import React from "react";
+import Hero from "./Hero";
+import ProductShowcase from "./ProductShowcase";
+import FeaturesBenefits from "./FeaturesBenefits";
+import AboutFinora from "../about/AboutFinora";
+import FinoraFAQ from "../about/FinoraFAQ";
+import OpenAccount from "../OpenAccount";
+import { HowItWorksSection } from "../HowItWorks";
 
 export default function HomePage() {
-  return (
-    <>
- 
-    <Hero/>
-    <Awards/>
-    <Stats/>
-    <Pricing/>
-    <Education/>
-    <OpenAccount/>
-   
-    </>
-  )
+  return <main>
+    <Hero />
+    <ProductShowcase />
+    <HowItWorksSection />
+    <FeaturesBenefits />
+    <AboutFinora />
+    <FinoraFAQ />
+    <OpenAccount />
+  </main>;
 }
