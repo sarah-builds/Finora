@@ -8,13 +8,26 @@ export default function Orders() {
   const [orders, setOrders] = useState([]);
   const [status, setStatus] = useState("loading");
   const [attempt, setAttempt] = useState(0);
+  const [moreError, setMoreError] = useState("");
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [hasMore, setHasMore] = useState(false);
   useEffect(() => {
     let active = true;
-    setStatus("loading");
-    api.get("/api/orders").then(({ data }) => { if (active) { setOrders(data); setStatus("ready"); } })
+    setStatus("loading"); setMoreError("");
+    api.get("/api/orders").then(({ data }) => { if (active) { setOrders(data); setHasMore(data.length === 100); setStatus("ready"); } })
       .catch(() => { if (active) setStatus("error"); });
     return () => { active = false; };
   }, [version, attempt]);
+  async function loadMore() {
+    if (loadingMore || !orders.length) return;
+    setLoadingMore(true); setMoreError("");
+    try {
+      const { data } = await api.get("/api/orders", { params: { cursor: orders[orders.length - 1]._id } });
+      setOrders((current) => [...current, ...data]);
+      setHasMore(data.length === 100);
+    } catch { setMoreError("Unable to load earlier orders."); }
+    finally { setLoadingMore(false); }
+  }
   if (status === "loading") return <p role="status">Loading orders…</p>;
   if (status === "error") return <p role="alert">Unable to load orders. <button onClick={() => setAttempt(attempt + 1)}>Retry</button></p>;
   return <><h3 className="title">Orders ({orders.length})</h3>
@@ -26,5 +39,8 @@ export default function Orders() {
         <td>{o.totalPaise != null ? money(o.totalPaise) : "—"}</td><td>{o.status || "Legacy"}{o.rejectionReason && <small>{o.rejectionReason}</small>}</td>
         <td>{dateTime(o.executedAt || o.createdAt)}</td><td>{o.realizedPnlPaise != null ? money(o.realizedPnlPaise) : "—"}</td>
       </tr>)}</tbody>
-    </table></div>}</>;
+    </table></div>}
+    {hasMore && <button disabled={loadingMore} onClick={loadMore}>
+      {loadingMore ? "Loading…" : "Load earlier orders"}</button>}
+    {moreError && <p role="alert">{moreError}</p>}</>;
 }

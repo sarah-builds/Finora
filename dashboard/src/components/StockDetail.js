@@ -1,8 +1,8 @@
-import React, { useContext, useEffect, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import { Line } from "react-chartjs-2";
 import { api } from "../api";
-import GeneralContext from "./GeneralContext";
+import { useTradingData } from "./GeneralContext";
 import QuoteSource from "./QuoteSource";
 import { money } from "../trading/format";
 
@@ -19,7 +19,8 @@ function candles(symbol, period) {
 const periods = ["1D", "1W", "1M", "3M", "6M", "1Y", "ALL"];
 export default function StockDetail() {
   const { symbol } = useParams();
-  const { watchlist, holdings, version, openTrade, changeWatchlist } = useContext(GeneralContext);
+  const { watchlist, holdings, version, openTrade, changeWatchlist, loading, error: dataError, refresh } =
+    useTradingData({ watchlist: true, holdings: true });
   const [detail, setDetail] = useState(null);
   const [history, setHistory] = useState(null);
   const [period, setPeriod] = useState("1M");
@@ -61,8 +62,9 @@ export default function StockDetail() {
     <h3>{money(q?.pricePaise)}</h3>
     <p>{q?.changePercent == null ? "Daily change unavailable" : "Daily change " + money(q.changePaise) + " · " + q.changePercent.toFixed(2) + "%"}</p>
     <QuoteSource quote={q} />
+    {dataError && <p role="alert">{dataError} <button onClick={refresh}>Retry</button></p>}
     <div className="finora-watch-actions">
-      <button disabled={busy} onClick={toggle}>{saved ? "Remove from watchlist" : "Add to watchlist"}</button>
+      <button disabled={busy || loading || !!dataError} onClick={toggle}>{saved ? "Remove from watchlist" : "Add to watchlist"}</button>
       <button disabled={!q?.tradeable} onClick={() => openTrade(i.symbol, "BUY", q)}>Buy</button>
       {owned > 0 && <button disabled={!q?.tradeable} onClick={() => openTrade(i.symbol, "SELL", q)}>Sell</button>}
     </div>

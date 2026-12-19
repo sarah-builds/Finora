@@ -15,12 +15,34 @@ const { marketRouter } = require("./routes/market");
 const { MarketError } = require("./market/errors");
 const { instrument } = require("./market/catalogue");
 const { recordSnapshot } = require("./services/portfolioService");
+const { randomUUID } = require("crypto");
+const mongoose = require("mongoose");
+const { SessionExpiredError } = require("./services/transactions");
 
 function createApp(config, { quoteProvider = quoteService } = {}) {
   const app = express();
   app.disable("x-powered-by");
   if (config.proxyHops) app.set("trust proxy", config.proxyHops);
   app.use(helmet());
+  app.use((req, res, next) => {
+    const requestId = randomUUID();
+    const started = process.hrtime.bigint();
+    res.set("X-Request-ID", requestId);
+    res.on("finish", () => {
+      if (config.requestLogging) console.log(JSON.stringify({ requestId, method: req.method,
+        route: typeof req.route?.path === "string" ? req.route.path : "unmatched",
+        status: res.statusCode, durationMs: Number(process.hrtime.bigint() - started) / 1e6 }));
+    });
+    next();
+  });
+  app.get("/health", (req, res) => res.json({ status: "ok" }));
+  app.get("/ready", async (req, res) => {
+    try {
+      if (mongoose.connection.readyState !== 1) throw new Error("Not connected");
+      await mongoose.connection.db.admin().command({ ping: 1, maxTimeMS: 1000 });
+      res.json({ status: "ready" });
+    } catch { res.status(503).json({ status: "not ready" }); }
+  });
   // Cookie authenticated mutations must come from a trusted browser origin.
   app.use((req, res, next) => {
     const origin = req.get("Origin");
@@ -63,10 +85,16 @@ function createApp(config, { quoteProvider = quoteService } = {}) {
     }));
   });
   app.get("/allposition", authenticated, async (req, res) => {
-    res.json(await PositionsModel.find({ userId: req.user.id }));
+    res.json(await PositionsModel.find({ userId: req.user.id }).limit(100));
   });
   app.get("/api/orders", authenticated, async (req, res) => {
-    res.json(await OrdersModel.find({ userId: req.user.id }).sort({ _id: -1 }));
+    const { cursor, limit = "100" } = req.query;
+    if ((cursor !== undefined && (typeof cursor !== "string" || !/^[a-f\d]{24}$/i.test(cursor))) ||
+        typeof limit !== "string" || !/^\d+$/.test(limit) || Number(limit) < 1 || Number(limit) > 100) {
+      return res.status(400).json({ error: "Invalid order pagination." });
+    }
+    res.json(await OrdersModel.find({ userId: req.user.id, ...(cursor ? { _id: { $lt: cursor } } : {}) })
+      .sort({ _id: -1 }).limit(Number(limit)));
   });
   app.get("/api/wallet", authenticated, async (req, res) => res.json(await walletSummary(req.user.id, config)));
   app.get("/api/wallet/transactions", authenticated, async (req, res) => {
@@ -95,6 +123,7 @@ function createApp(config, { quoteProvider = quoteService } = {}) {
   app.use((req, res) => res.status(404).json({ error: "Not found." }));
   app.use((err, req, res, next) => {
     if (res.headersSent) return next(err);
+    if (err instanceof SessionExpiredError) return res.status(401).json({ error: "Your session has expired." });
     if (err instanceof TradeError) return res.status(err.status).json({ error: err.message });
     if (err instanceof MarketError) return res.status(err.status).json({ error: err.message });
     if (err.code === 11000) return res.status(409).json({ error: "An account with this email already exists." });

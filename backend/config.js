@@ -17,6 +17,10 @@ function loadConfig(env = process.env) {
   if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error("Invalid PORT");
   const proxyHops = Number(env.TRUST_PROXY_HOPS || 0);
   if (!Number.isInteger(proxyHops) || proxyHops < 0) throw new Error("Invalid TRUST_PROXY_HOPS");
+  const cookieSameSite = (env.COOKIE_SAME_SITE || "lax").toLowerCase();
+  if (!["lax", "strict", "none"].includes(cookieSameSite) || (cookieSameSite === "none" && !production)) {
+    throw new Error("Invalid COOKIE_SAME_SITE");
+  }
   const initial = String(env.INITIAL_VIRTUAL_BALANCE_INR || "100000");
   if (!/^\d+(\.\d{1,2})?$/.test(initial)) throw new Error("Invalid INITIAL_VIRTUAL_BALANCE_INR");
   const [whole, fraction = ""] = initial.split(".");
@@ -44,7 +48,10 @@ function loadConfig(env = process.env) {
     openMaxAgeSeconds: integerSetting("MARKET_DATA_OPEN_MAX_AGE_SECONDS", 900, 60, 86400),
     creditsPerMinute: integerSetting("TWELVE_DATA_CREDITS_PER_MINUTE", 8, 1, 1000) };
   const watchlistLimit = integerSetting("WATCHLIST_LIMIT", 50, 1, 100);
-  return { mongoUrl: env.MONGO_URL, jwtSecret: env.JWT_SECRET, allowedOrigins, production, port, proxyHops, initialBalancePaise, marketData, watchlistLimit };
+  const guestRateLimit = integerSetting("GUEST_CREATION_RATE_LIMIT", 10, 1, 1000);
+  const guestCleanupSeconds = integerSetting("GUEST_CLEANUP_INTERVAL_SECONDS", 60, 10, 3600);
+  return { mongoUrl: env.MONGO_URL, jwtSecret: env.JWT_SECRET, allowedOrigins, production, port, proxyHops, cookieSameSite,
+    initialBalancePaise, marketData, watchlistLimit, guestRateLimit, guestCleanupSeconds };
 }
 
 module.exports = { loadConfig };

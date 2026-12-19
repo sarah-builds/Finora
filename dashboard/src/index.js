@@ -7,10 +7,12 @@ import { AuthProvider } from "./auth/AuthContext";
 import "./styles/design-tokens.css";
 import "./index.css";
 import Home from "./components/Home";
+import ErrorBoundary from "./components/ErrorBoundary";
 
 const root = ReactDOM.createRoot(document.getElementById('root'));
 root.render(
   <React.StrictMode>
+    <ErrorBoundary>
     <ThemeProvider theme={finoraTheme}>
       <BrowserRouter>
         <AuthProvider>
@@ -20,6 +22,7 @@ root.render(
         </AuthProvider>
       </BrowserRouter>
     </ThemeProvider>
+    </ErrorBoundary>
   </React.StrictMode>
 );
 

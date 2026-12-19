@@ -3,6 +3,7 @@ import axios from "axios";
 export const api = axios.create({
   baseURL: process.env.REACT_APP_API_URL || "http://localhost:8080",
   withCredentials: true,
+  timeout: 20000,
 });
 
-export const dashboardUrl = process.env.REACT_APP_DASHBOARD_URL || "http://localhost:3001";
+export { dashboardUrl } from "./navigation";

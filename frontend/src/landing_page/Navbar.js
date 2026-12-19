@@ -1,65 +1,33 @@
-import React from 'react'
-import { Link } from 'react-router-dom'
+import React, { useEffect, useState } from "react";
+import { Link, NavLink } from "react-router-dom";
+import { api } from "../api";
+import { dashboardDestination } from "../navigation";
+import DemoButton from "./DemoButton";
+import "./navigation.css";
+
 export default function Navbar() {
-  return (
-      <nav
-      class="navbar navbar-expand-lg border-bottom"
-      style={{ backgroundColor: "#FFF" }}
-    >
-      <div class="container p-2">
-        <Link class="navbar-brand" to="/">
-          <img
-            src="media/images/finora-logo.svg"
-            style={{ width: "50%" }}
-            alt="Logo"
-          />
-        </Link>
-        <button
-          class="navbar-toggler"
-          type="button"
-          data-bs-toggle="collapse"
-          data-bs-target="#navbarSupportedContent"
-          aria-controls="navbarSupportedContent"
-          aria-expanded="false"
-          aria-label="Toggle navigation"
-        >
-          <span class="navbar-toggler-icon"></span>
-        </button>
-        <div class="collapse navbar-collapse" id="navbarSupportedContent">
-          <form class="d-flex" role="search">
-            <ul class="navbar-nav mb-lg-0">
-              <li class="nav-item">
-                <Link class="nav-link active" to="/login">Login</Link>
-              </li>
-              <li class="nav-item">
-                <Link class="nav-link active" aria-current="page" to="/signup">
-                  Signup
-                </Link>
-              </li>
-              <li class="nav-item">
-                <Link class="nav-link active" to="/about">
-                  About
-                </Link>
-              </li>
-              <li class="nav-item">
-                <Link class="nav-link active" to="/product">
-                  Product
-                </Link>
-              </li>
-              <li class="nav-item">
-                <Link class="nav-link active" to="/pricing">
-                  Pricing
-                </Link>
-              </li>
-              <li class="nav-item">
-                <Link class="nav-link active" to="/support">
-                  Support
-                </Link>
-              </li>
-            </ul>
-          </form>
-        </div>
+  const [open, setOpen] = useState(false);
+  const [user, setUser] = useState(null);
+  useEffect(() => {
+    let active = true;
+    api.get("/api/auth/me").then(({ data }) => { if (active) setUser(data.user); }).catch(() => {});
+    return () => { active = false; };
+  }, []);
+  const close = () => setOpen(false);
+  const links = [["/product", "Features"], ["/how-it-works", "How It Works"], ["/about", "About"]];
+  return <nav className="finora-site-nav" aria-label="Main navigation">
+    <Link to="/" onClick={close}><img src="/media/images/finora-logo.svg" alt="Finora" /></Link>
+    <button className="finora-nav-toggle" aria-label="Toggle navigation" aria-expanded={open} aria-controls="site-links"
+      onClick={() => setOpen(!open)}><span aria-hidden="true">☰</span></button>
+    <div id="site-links" className={"finora-site-links" + (open ? " is-open" : "")}>
+      <div className="finora-site-centre">{links.map(([path, label]) =>
+        <NavLink key={path} to={path} onClick={close}>{label}</NavLink>)}</div>
+      <div className="finora-site-actions">
+        {user?.isGuest && <span className="finora-guest-label">Guest Demo</span>}
+        {!user && <NavLink to="/login" onClick={close}>Login</NavLink>}
+        {user ? <a className="finora-site-cta" href={dashboardDestination("/")} onClick={close}>
+          {user.isGuest ? "Continue Demo" : "Dashboard"}</a> : <DemoButton onStart={close} />}
       </div>
-    </nav>
-  )
+    </div>
+  </nav>;
 }

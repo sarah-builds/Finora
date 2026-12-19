@@ -1,12 +1,10 @@
 import React from "react";
-import { Route, Routes } from "react-router-dom";
+import { Navigate, Route, Routes } from "react-router-dom";
 
-import Apps from "./Apps";
 import Funds from "./Funds";
 import Holdings from "./Holdings";
 
 import Orders from "./Orders";
-import Positions from "./Positions";
 import Summary from "./Summary";
 import WatchList from "./WatchList";
 import StockDetail from "./StockDetail";
@@ -17,17 +15,17 @@ const Dashboard = () => {
   return (
     <GeneralContextProvider>
     <div className="dashboard-container">
-      <WatchList />
       <div className="content">
         <Routes>
           <Route exact path="/" element={<Summary />} />
           <Route path="/orders" element={<Orders />} />
           <Route path="/holdings" element={<Holdings />} />
-          <Route path="/positions" element={<Positions />} />
+          <Route path="/positions" element={<Navigate to="/holdings" replace />} />
+          <Route path="/watchlist" element={<div className="finora-watchlist-page"><WatchList /></div>} />
           <Route path="/funds" element={<Funds />} />
-          <Route path="/apps" element={<Apps />} />
           <Route path="/stocks/:symbol" element={<StockDetail />} />
           <Route path="/analytics" element={<PortfolioAnalytics detailed />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </div>
     </div>

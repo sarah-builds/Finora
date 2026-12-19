@@ -22,5 +22,6 @@ OrdersSchema.index({ userId: 1, idempotencyKey: 1 }, {
   unique: true, partialFilterExpression: { idempotencyKey: { $type: "string" } },
 });
 OrdersSchema.index({ userId: 1, createdAt: -1 });
+OrdersSchema.index({ userId: 1, status: 1, mode: 1 });
 
 module.exports = { OrdersSchema };

@@ -4,7 +4,7 @@ const { OrdersModel } = require("../model/OrdersModel");
 const { WalletTransaction } = require("../model/WalletTransaction");
 const { PortfolioSnapshot } = require("../model/PortfolioSnapshot");
 const { ensureWallet } = require("./walletService");
-const { runTransaction } = require("./transactions");
+const { runOwnedTransaction } = require("./transactions");
 const { instrument } = require("../market/catalogue");
 const { assertSafe } = require("./financialMath");
 const { legacyCost } = require("./tradingService");
@@ -16,7 +16,7 @@ function financialDate(date = new Date()) {
 }
 async function portfolioOverview(userId, config, quotes) {
   const observedAt = new Date();
-  const data = await runTransaction(async (session) => {
+  const data = await runOwnedTransaction(userId, async (session) => {
     const wallet = await ensureWallet(userId, config, session);
     const holdings = await HoldingsModel.find({ userId }).session(session).lean();
     const realized = await OrdersModel.aggregate([
@@ -96,7 +96,7 @@ async function recordSnapshot(userId, config, quotes, suppliedOverview) {
     walletBalancePaise: overview.walletBalancePaise, realizedPnlPaise: overview.realizedPnlPaise,
     unrealizedPnlPaise: overview.unrealizedPnlPaise, totalAssetValuePaise: overview.totalAssetValuePaise,
     source: overview.source, sourceTimestamps: overview.sourceTimestamps };
-  return runTransaction(async (session) => {
+  return runOwnedTransaction(userId, async (session) => {
     const existing = await PortfolioSnapshot.findOne({ userId, snapshotDate }).session(session);
     if (existing && existing.observedAt >= observedAt) return existing;
     if (existing) { Object.assign(existing, fields); return existing.save({ session }); }

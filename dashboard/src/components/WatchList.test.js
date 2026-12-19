@@ -10,7 +10,8 @@ jest.mock("react-router-dom", () => ({ Link: ({ children }) => <a>{children}</a>
 test("searches the local catalogue and adds a selected stock", async () => {
   const changeWatchlist = jest.fn().mockResolvedValue(undefined);
   api.get.mockResolvedValue({ data: { instruments: [{ symbol: "INFY", companyName: "Infosys" }] } });
-  render(<GeneralContext.Provider value={{ watchlist: [], holdings: [], changeWatchlist }}>
+  render(<GeneralContext.Provider value={{ watchlist: [], holdings: [], changeWatchlist, version: 0,
+    dataStatus: { watchlist: "ready", holdings: "ready" }, loadData: jest.fn() }}>
     <WatchList />
   </GeneralContext.Provider>);
   expect(screen.getByText(/Your watchlist is empty/)).toBeInTheDocument();

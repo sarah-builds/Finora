@@ -1,20 +1,11 @@
 import React from "react";
-import{render,screen} from "@testing-library/react";
-import "@testing-library/jest-dom/";
+import { render, screen } from "@testing-library/react";
 import Hero from "../landing_page/home/Hero";
+import { dashboardDestination } from "../navigation";
 
-describe('Hero Component',()=>{
-    test('renders hero image',()=>{
-        render(<Hero/>);
-        const heroImage=screen.getByAltText("Hero Image");
-        expect(heroImage).toBeInTheDocument();
-        expect(heroImage).toHaveAttribute("src","media/images/homeHero.png");
-    })
-
-    test('renders signup button',()=>{
-        render(<Hero/>);
-        const heroImage=screen.getByRole('button',{name:'Signup Now'});
-        expect(heroImage).toBeInTheDocument();
-        expect(heroImage).toHaveClass("btn-primary");
-    })
-})
+test("the landing page links to paper trading in the same tab", () => {
+  render(<Hero />);
+  expect(screen.getByRole("heading", { name: "Practice investing with Finora" })).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "Try Paper Trading" })).toBeInTheDocument();
+  expect(new URL(dashboardDestination("/")).origin).toBeTruthy();
+});

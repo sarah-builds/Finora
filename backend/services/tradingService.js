@@ -1,7 +1,7 @@
 const { OrdersModel } = require("../model/OrdersModel");
 const { HoldingsModel } = require("../model/HoldingsModel");
 const { WalletTransaction } = require("../model/WalletTransaction");
-const { runTransaction } = require("./transactions");
+const { runOwnedTransaction } = require("./transactions");
 const { getWallet, ensureWallet } = require("./walletService");
 const { assertSafe, allocateCost } = require("./financialMath");
 
@@ -65,7 +65,7 @@ async function executeTrade(userId, trade, config, quoteProvider) {
   const quoteMetadata = { quoteProvider: quote.provider, quoteTimestamp: quote.timestamp, quoteFreshness: quote.freshness };
   // Initialize existing accounts independently of trade outcomes.
   await getWallet(userId, config);
-  return runTransaction(async (session) => {
+  return runOwnedTransaction(userId, async (session) => {
     const previous = await OrdersModel.findOne({ userId, idempotencyKey: key }).session(session);
     if (previous) {
       if (previous.symbol !== symbol || previous.mode !== mode || previous.qty !== qty) {

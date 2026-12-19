@@ -1,6 +1,6 @@
 const { Wallet } = require("../model/Wallet");
 const { WalletTransaction } = require("../model/WalletTransaction");
-const { runTransaction } = require("./transactions");
+const { runOwnedTransaction } = require("./transactions");
 const DEFAULT_INITIAL = 10000000;
 async function ensureWallet(userId, config, session) {
   const existing = await Wallet.findOne({ userId }).session(session);
@@ -12,10 +12,10 @@ async function ensureWallet(userId, config, session) {
   return wallet;
 }
 async function getWallet(userId, config) {
-  return runTransaction((session) => ensureWallet(userId, config, session));
+  return runOwnedTransaction(userId, (session) => ensureWallet(userId, config, session));
 }
 async function walletSummary(userId, config) {
-  return runTransaction(async (session) => {
+  return runOwnedTransaction(userId, async (session) => {
     const wallet = await ensureWallet(userId, config, session);
     const totals = await WalletTransaction.aggregate([
       { $match: { walletId: wallet._id } },

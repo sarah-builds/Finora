@@ -2,12 +2,12 @@ const { Watchlist } = require("../model/Watchlist");
 const { User } = require("../model/User");
 const { instrument } = require("../market/catalogue");
 const { MarketError } = require("../market/errors");
-const { runTransaction } = require("./transactions");
+const { runOwnedTransaction } = require("./transactions");
 
 async function changeWatchlist(userId, symbol, add, limit = 50) {
   const i = instrument(symbol);
   if (!i || !i.active) throw new MarketError("Unsupported instrument.", 400);
-  return runTransaction(async (session) => {
+  return runOwnedTransaction(userId, async (session) => {
     // Serialize changes for this user so concurrent additions cannot exceed the limit.
     await User.updateOne({ _id: userId }, { $inc: { watchlistVersion: 1 } }, { session });
     const existing = await Watchlist.findOne({ userId, symbol: i.symbol }).session(session);

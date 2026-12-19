@@ -76,10 +76,39 @@ test("login, session, invalid credentials, logout and invalid tokens", async () 
   assert.equal((await get("/api/auth/me", "finora_session=bad-token")).status, 401);
   const expired = jwt.sign({}, config.jwtSecret, { subject: userA.id, issuer: "finora", audience: "finora-app", expiresIn: -1 });
   assert.equal((await get("/api/auth/me", `finora_session=${expired}`)).status, 401);
+  const noExpiry = jwt.sign({}, config.jwtSecret, { subject: userA.id, issuer: "finora", audience: "finora-app" });
+  assert.equal((await get("/api/auth/me", `finora_session=${noExpiry}`)).status, 401);
   const logout = await post("/api/auth/logout", {}, cookieA);
   assert.equal(logout.status, 200);
   assert.match(logout.headers["set-cookie"][0], /Expires=Thu, 01 Jan 1970/);
   assert.match(logout.headers["set-cookie"][0], /Path=\//);
+  assert.equal((await get("/api/auth/me", cookieA)).status, 401);
+  assert.equal((await get("/api/auth/me", cookieFrom(login))).status, 401);
+  assert.equal((await get("/api/auth/me", cookieB)).status, 200);
+  const renewed = await post("/api/auth/login", { email: "alice@example.com", password: "correct-password" });
+  cookieA = cookieFrom(renewed);
+  assert.equal((await get("/api/auth/me", cookieA)).status, 200);
+});
+
+test("health and readiness reveal no connection details", async () => {
+  assert.deepEqual((await request(app).get("/health")).body, { status: "ok" });
+  assert.deepEqual((await request(app).get("/ready")).body, { status: "ready" });
+});
+
+test("request logs omit credentials and query values", async () => {
+  const logs = [];
+  const original = console.log;
+  console.log = (...args) => logs.push(args.join(" "));
+  try {
+    const logged = createApp({ ...config, requestLogging: true });
+    const result = await request(logged).post("/api/auth/login?secret=private-query")
+      .set("Origin", origin).set("Cookie", "finora_session=private-cookie")
+      .send({ email: "invalid", password: "private-password" });
+    assert.equal(result.status, 401);
+    assert.match(result.headers["x-request-id"], /^[a-f\d-]{36}$/);
+    assert.ok(logs.length);
+    assert.doesNotMatch(logs.join(" "), /private-query|private-cookie|private-password/);
+  } finally { console.log = original; }
 });
 
 test("private data is scoped to the authenticated owner and ignores supplied IDs", async () => {

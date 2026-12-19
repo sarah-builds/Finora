@@ -1,6 +1,7 @@
 const { Schema, model } = require("mongoose");
 
 const userSchema = new Schema({
+  sessionVersion: { type: Number, default: 0, select: false },
   watchlistVersion: { type: Number, default: 0, select: false },
   name: { type: String, required: true, trim: true, maxlength: 100 },
   email: { type: String, required: true, trim: true, lowercase: true, maxlength: 254,
@@ -9,5 +10,5 @@ const userSchema = new Schema({
 }, { timestamps: true });
 
 const User = model("User", userSchema);
-const safeUser = (user) => ({ id: String(user._id), name: user.name, email: user.email });
+const safeUser = (user) => ({ id: String(user._id), name: user.name, email: user.email, isGuest: false });
 module.exports = { User, safeUser };

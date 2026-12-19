@@ -1,12 +1,13 @@
-import React, { useContext, useEffect, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import GeneralContext from "./GeneralContext";
+import { useTradingData } from "./GeneralContext";
 import QuoteSource from "./QuoteSource";
 import { api } from "../api";
 import { money } from "../trading/format";
 
 export default function WatchList() {
-  const { watchlist, holdings, error, loading, openTrade, refresh, changeWatchlist } = useContext(GeneralContext);
+  const { watchlist, holdings, error, loading, openTrade, refresh, changeWatchlist } =
+    useTradingData({ watchlist: true, holdings: true });
   const [search, setSearch] = useState("");
   const [results, setResults] = useState([]);
   const [searchError, setSearchError] = useState("");
@@ -35,8 +36,8 @@ export default function WatchList() {
     finally { setBusy(""); }
   }
   const saved = new Set(watchlist.map((w) => w.symbol));
-  return <aside className="watchlist-container finora-watchlist">
-    <h3>Personal watchlist</h3>
+  return <section className="watchlist-container finora-watchlist">
+    <h2>Personal Watchlist</h2>
     <label htmlFor="stock-search">Find a stock</label>
     <input id="stock-search" className="finora-search" placeholder="Company or symbol" value={search} onChange={(e) => setSearch(e.target.value)} />
     {actionError && <p role="alert">{actionError}</p>}
@@ -64,5 +65,5 @@ export default function WatchList() {
         </div>
       </li>;
     })}</ul>
-  </aside>;
+  </section>;
 }

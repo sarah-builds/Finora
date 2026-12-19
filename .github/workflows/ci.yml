@@ -1,0 +1,38 @@
+name: Finora CI
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [backend, frontend, dashboard]
+    defaults:
+      run:
+        working-directory: ${{ matrix.app }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: ${{ matrix.app }}/package-lock.json
+      - run: npm ci
+      - name: Tests
+        run: npm test
+        if: matrix.app == 'backend'
+      - name: React tests
+        run: npm test -- --watchAll=false --runInBand
+        if: matrix.app != 'backend'
+        env:
+          CI: 'true'
+      - name: Production build
+        run: npm run build
+        if: matrix.app != 'backend'
+        env:
+          CI: 'false'

@@ -6,6 +6,41 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
+.topbar-container { height:auto; min-height:64px; }
+.menu-container { flex-basis:100%; gap:12px; }
+.finora-dashboard-brand img { width:120px; height:auto; }
+.finora-profile-menu a { display:block; padding:8px; color:var(--finora-color-primary); }
+.finora-guest-balance { display:block; color:var(--finora-color-text-secondary); }
+.finora-guest-banner { padding:10px 20px; background:var(--finora-color-surface-soft); color:var(--finora-color-text); }
+.finora-access { max-width:480px; margin:10vh auto; padding:24px; }
+.finora-watchlist-page { width:100%; }
+.finora-watchlist-page .finora-watchlist { width:100%; height:auto; box-shadow:none; }
+.finora-dashboard-app { min-height:100vh; display:flex; flex-direction:column; }
+.finora-dashboard-app .topbar-container { height:auto; min-height:64px; }
+.finora-dashboard-app .menu-container { flex-basis:100%; width:100%; }
+.finora-dashboard-shell { display:flex; flex:1; min-height:0; }
+.finora-dashboard-nav { flex:0 0 170px; padding:16px 10px; border-right:1px solid var(--finora-color-border); background:var(--finora-color-surface-soft); }
+.finora-dashboard-nav ul { list-style:none; padding:0; margin:0; }
+.finora-dashboard-nav .menu { display:block; padding:10px 12px; margin:4px 0; border-radius:8px; text-decoration:none; color:var(--finora-color-text); font-size:14px; }
+.finora-dashboard-nav .menu.selected { background:var(--finora-color-surface); color:var(--finora-color-primary); font-weight:700; }
+.finora-dashboard-shell .dashboard-container { flex:1; min-width:0; height:auto; align-items:stretch; }
+.finora-dashboard-shell .content { flex:1; width:100%; min-width:0; height:auto; }
+.finora-dashboard-shell .watchlist-container { height:auto; }
+@media(max-width:900px) {
+  .finora-dashboard-shell { flex-direction:column; }
+  .finora-dashboard-nav { flex:auto; border-right:0; border-bottom:1px solid var(--finora-color-border); }
+  .finora-dashboard-nav ul { display:flex; flex-wrap:wrap; gap:4px; }
+}
+.menus { flex-wrap:wrap; gap:8px; }
+.menus li { margin-right:12px; }
+@media(max-width:900px) {
+  .menu-container, .menus { flex-wrap:wrap; }
+  .menus ul { padding:0; margin:8px 0; display:flex; flex-wrap:wrap; gap:8px; }
+  .menus li { margin:0; }
+  .dashboard-container { flex-direction:column; height:auto; }
+  .watchlist-container, .content { width:100%; box-sizing:border-box; }
+}
+
 .finora-profile { position: relative; }
 .finora-profile .profile { border: 0; background: transparent; color: var(--finora-color-text); }
 .finora-profile-menu { position: absolute; z-index: 20; right: 0; top: 100%; min-width: 120px; padding: 8px; border: 1px solid var(--finora-color-border); border-radius: 10px; background: white; box-shadow: var(--finora-shadow-subtle); }
@@ -20,7 +55,7 @@ body {
 .finora-wallet-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin: 16px 0 24px; }
 .finora-wallet-stats strong { display: block; margin-top: 8px; font-variant-numeric: tabular-nums; }
 .finora-watchlist { padding: 16px; }
-.finora-watchlist h3 { margin: 0 0 16px; font-size: 18px; }
+.finora-watchlist h2 { margin: 0 0 16px; font-size: 20px; }
 .finora-watchlist label, .finora-quote-source { display: block; color: var(--finora-color-text-secondary); font-size: 12px; }
 .finora-search { box-sizing: border-box; width: 100%; margin: 8px 0; padding: 10px; border: 1px solid var(--finora-color-border); border-radius: 6px; }
 .finora-watch-items { padding: 0; list-style: none; }

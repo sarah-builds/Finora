@@ -1,11 +1,11 @@
-import React, { useContext } from "react";
-import GeneralContext from "./GeneralContext";
+import React from "react";
+import { useTradingData } from "./GeneralContext";
 import { money } from "../trading/format";
 import { VerticalGraph } from "./VerticalGraph";
 import QuoteSource from "./QuoteSource";
 
 export default function Holdings() {
-  const { holdings, error, loading, openTrade, refresh } = useContext(GeneralContext);
+  const { holdings, error, loading, openTrade, refresh } = useTradingData({ holdings: true });
   const complete = holdings.every((h) => h.currentValuePaise != null && h.costBasisPaise != null);
   const data = { labels: holdings.map((h) => h.symbol || h.name), datasets: [{
     label: "Indicative value", data: holdings.map((h) => (h.currentValuePaise || 0) / 100), backgroundColor: "#79AFC3",

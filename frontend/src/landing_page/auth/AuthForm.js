@@ -1,9 +1,10 @@
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
-import { api, dashboardUrl } from "../../api";
+import { api } from "../../api";
+import { returnDestination, authSwitchPath } from "../../navigation";
 import "./auth.css";
 
-export default function AuthForm({ mode }) {
+export default function AuthForm({ mode, guest = false }) {
   const registering = mode === "register";
   const [values, setValues] = useState({ name: "", email: "", password: "", confirm: "" });
   const [errors, setErrors] = useState({});
@@ -33,7 +34,7 @@ export default function AuthForm({ mode }) {
         ...(registering ? { name: values.name.trim() } : {}), email: values.email.trim(), password: values.password,
       });
       setMessage(registering ? "Account created. Opening your dashboard…" : "Signed in. Opening your dashboard…");
-      window.setTimeout(() => window.location.assign(dashboardUrl), 700);
+      window.location.assign(returnDestination());
     } catch (error) {
       setErrors({ form: error.response?.data?.error || "Unable to connect. Please try again." });
       submitting.current = false;
@@ -53,6 +54,7 @@ export default function AuthForm({ mode }) {
       <p className="finora-auth-kicker">Finora account</p>
       <h1 id="auth-title">{registering ? "Create an account" : "Sign in"}</h1>
       <p className="finora-auth-intro">{registering ? "Set up your portfolio workspace." : "Access your portfolio workspace."}</p>
+      {guest && <p role="note">Your guest portfolio and trading history are temporary and will not transfer to a permanent account.</p>}
       <form onSubmit={submit} noValidate>
         {registering && field("name", "Full name", "text", "name")}
         {field("email", "Email address", "email", "email")}
@@ -65,7 +67,7 @@ export default function AuthForm({ mode }) {
           {busy ? "Please wait…" : registering ? "Create account" : "Sign in"}
         </button>
       </form>
-      <p className="finora-auth-switch">{registering ? <>Already have an account? <Link to="/login">Sign in</Link></> : <>New to Finora? <Link to="/signup">Create an account</Link></>}</p>
+      <p className="finora-auth-switch">{registering ? <>Already have an account? <Link to={authSwitchPath("/login")}>Sign in</Link></> : <>New to Finora? <Link to={authSwitchPath("/signup")}>Create an account</Link></>}</p>
     </section>
   </main>;
 }
