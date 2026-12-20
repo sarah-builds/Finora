@@ -1,0 +1,52 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "services": {
+    "website": {
+      "root": "frontend/",
+      "framework": "create-react-app",
+      "installCommand": "npm ci",
+      "buildCommand": "npm run build",
+      "outputDirectory": "build",
+      "rewrites": [
+        { "source": "/(.*)", "destination": "/index.html" }
+      ]
+    },
+    "dashboard": {
+      "root": "dashboard/",
+      "framework": "create-react-app",
+      "installCommand": "npm ci",
+      "buildCommand": "npm run build",
+      "outputDirectory": "build",
+      "rewrites": [
+        { "source": "/app/static/:path*", "destination": "/static/:path*" },
+        { "source": "/app/favicon.ico", "destination": "/favicon.ico" },
+        { "source": "/app/finora-icon.svg", "destination": "/finora-icon.svg" },
+        { "source": "/app/finora-logo.svg", "destination": "/finora-logo.svg" },
+        { "source": "/app/logo-d.png", "destination": "/logo-d.png" },
+        { "source": "/app/logo192.png", "destination": "/logo192.png" },
+        { "source": "/app/logo512.png", "destination": "/logo512.png" },
+        { "source": "/app/manifest.json", "destination": "/manifest.json" },
+        { "source": "/app/robots.txt", "destination": "/robots.txt" },
+        { "source": "/app", "destination": "/index.html" },
+        { "source": "/app/:path*", "destination": "/index.html" }
+      ]
+    }
+  },
+  "routes": [
+    {
+      "src": "/api/(.*)",
+      "dest": "${RENDER_BACKEND_URL}/api/$1",
+      "env": ["RENDER_BACKEND_URL"]
+    },
+    {
+      "src": "/(allholdings|allposition|newOrder)",
+      "dest": "${RENDER_BACKEND_URL}/$1",
+      "env": ["RENDER_BACKEND_URL"]
+    }
+  ],
+  "rewrites": [
+    { "source": "/app", "destination": { "service": "dashboard" } },
+    { "source": "/app/:path*", "destination": { "service": "dashboard" } },
+    { "source": "/(.*)", "destination": { "service": "website" } }
+  ]
+}

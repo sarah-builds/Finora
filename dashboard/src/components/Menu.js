@@ -53,7 +53,7 @@ export default function Menu() {
     try { await logout(); } catch { setError("Unable to sign out. Please try again."); setBusy(false); }
   }
   return <div className="finora-topbar-inner">
-    <a href={websiteUrl} className="finora-dashboard-brand"><img src="/finora-logo.svg" alt="Finora" /></a>
+    <a href={websiteUrl} className="finora-dashboard-brand"><img src={`${process.env.PUBLIC_URL}/finora-logo.svg`} alt="Finora" /></a>
     <NavLink className="finora-top-search" to="/watchlist?search=1"><SearchOutlined fontSize="small" aria-hidden="true" /> <span>Search stocks</span></NavLink>
     <div className="finora-profile" ref={profile}>
       <button className="profile" type="button" ref={trigger} aria-expanded={open} aria-controls="profile-options" onClick={() => setOpen(!open)}>

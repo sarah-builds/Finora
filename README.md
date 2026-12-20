@@ -69,3 +69,4 @@ Cookies are HttpOnly and host-only. Production requires HTTPS and Secure cookies
 Demo quotes and ten daily candles are fixed synthetic fixtures. Portfolio snapshots are collected on trades and overview requests. Missing days are not reconstructed. External display requires a licensed business arrangement and applicable NSE approval. See [Phase 3 market data](docs/phase-3-market-data.md) before enabling it.
 
 See [Production deployment](docs/production-deployment.md) for hosting, environment variables, security headers, audit findings and operational limitations.
+For the single-project Vercel Services setup, see [Vercel Services deployment](docs/vercel-services-deployment.md).
