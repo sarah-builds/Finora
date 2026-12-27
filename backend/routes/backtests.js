@@ -5,6 +5,7 @@ const { MarketDataset } = require("../model/MarketDataset");
 const { VERSIONS } = require("../market/syntheticVersions");
 const { generateHistory } = require("../market/syntheticHistory");
 const { runBacktest, BacktestError, MIN_CANDLES } = require("../services/backtestService");
+const { saveBacktest, listBacktests } = require("../services/backtestPersistenceService");
 
 function builtInDatasets() {
   return Object.entries(VERSIONS).flatMap(([version, definition]) => Object.keys(definition.basePrices).map((symbol) => ({
@@ -51,18 +52,20 @@ function backtestRouter() {
     try {
       const { metadata, candles } = await loadDataset(req.user.id, req.body?.dataset);
       const result = runBacktest(candles, req.body?.initialCapitalPaise);
-      const run = await BacktestRun.create({ userId: req.user.id, dataset: metadata, ...result,
-        ...(req.user.isGuest && req.user.expiresAt ? { expiresAt: req.user.expiresAt } : {}) });
-      res.status(201).json({ run });
+      const { run, replayed } = await saveBacktest(req.user.id, { dataset: metadata, ...result,
+        ...(req.user.isGuest && req.user.expiresAt ? { expiresAt: req.user.expiresAt } : {}) }, req.body?.submissionKey);
+      res.status(replayed ? 200 : 201).json({ run });
     } catch (error) {
       if (error instanceof BacktestError) return res.status(error.status).json({ error: error.message });
       throw error;
     }
   });
   router.get("/", async (req, res) => {
-    const runs = await BacktestRun.find({ userId: req.user.id }).select("-trades -equityCurve -priceSeries")
-      .sort({ createdAt: -1, _id: -1 }).limit(30).lean();
-    res.json({ runs });
+    try { res.json(await listBacktests(req.user.id, req.query.before)); }
+    catch (error) {
+      if (error instanceof BacktestError) return res.status(error.status).json({ error: error.message });
+      throw error;
+    }
   });
   router.get("/:id", async (req, res) => {
     if (!/^[a-f\d]{24}$/i.test(req.params.id)) return res.status(404).json({ error: "Run not found." });

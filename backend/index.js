@@ -13,6 +13,7 @@ const { createMarketDataService } = require("./market/marketDataService");
 const { Watchlist } = require("./model/Watchlist");
 const { PortfolioSnapshot } = require("./model/PortfolioSnapshot");
 const { GuestSession } = require("./model/GuestSession");
+const { BacktestRun } = require("./model/BacktestRun");
 const { cleanupExpiredGuests } = require("./services/guestService");
 
 function startupErrorDetails(error) {
@@ -88,7 +89,7 @@ async function start() {
   }
   try {
     // Ensure the unique email index exists before accepting registrations.
-    await Promise.all([User.init(), Wallet.init(), WalletTransaction.init(), HoldingsModel.init(), OrdersModel.init(), Watchlist.init(), PortfolioSnapshot.init(), GuestSession.init()]);
+    await Promise.all([User.init(), Wallet.init(), WalletTransaction.init(), HoldingsModel.init(), OrdersModel.init(), Watchlist.init(), PortfolioSnapshot.init(), GuestSession.init(), BacktestRun.createIndexes()]);
   } catch (error) {
     logStartupFailure("model index initialization", error);
     process.exit(1);

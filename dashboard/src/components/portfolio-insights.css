@@ -1,0 +1,17 @@
+.finora-insights { min-width: 0; }
+.finora-insights-panel { background: #fff; border: 1px solid #d8e5eb; border-radius: 16px; padding: clamp(16px, 3vw, 28px); color: #17466f; }
+.finora-insights-note { color: #526a78; font-size: 13px; line-height: 1.5; }
+.finora-insights-suggestions { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0; }
+.finora-insights-suggestions button { background: #eef6fb; border: 1px solid #c6dce6; border-radius: 18px; padding: 8px 13px; color: #17466f; text-align: left; cursor: pointer; }
+.finora-insights-messages { display: grid; gap: 12px; }
+.finora-insights-message { padding: 14px; background: #f3f8fb; border-left: 3px solid #689b9d; border-radius: 10px; overflow-wrap: anywhere; }
+.finora-insights-question { color: #28576c; }
+.finora-insights-metrics { display: grid; gap: 6px; margin: 10px 0; }
+.finora-insights-metrics > div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; border-bottom: 1px solid #d8e5eb; padding: 4px 0; }
+.finora-insights-metrics dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
+.finora-insights-form { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 18px; }
+.finora-insights-form label { flex-basis: 100%; font-weight: 600; }
+.finora-insights-form input { flex: 1 1 220px; min-width: 0; border: 1px solid #a9c2cf; border-radius: 8px; padding: 10px; }
+.finora-insights-form button { background: #17466f; color: white; border: 0; border-radius: 8px; padding: 11px 16px; cursor: pointer; }
+.finora-insights button:disabled { opacity: .65; cursor: wait; }
+.finora-insights [role="alert"] { color: #963c30; }

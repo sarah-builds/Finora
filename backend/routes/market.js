@@ -7,6 +7,7 @@ const { portfolioOverview, allocation, performers, recordSnapshot } = require(".
 const { PortfolioSnapshot } = require("../model/PortfolioSnapshot");
 const { riskRouter } = require("./risk");
 const { backtestRouter } = require("./backtests");
+const { portfolioInsights } = require("../services/portfolioInsightsService");
 
 function integer(value, fallback, min, max) {
   if (value === undefined) return fallback;
@@ -25,6 +26,13 @@ function marketRouter(config, quotes) {
   const router = express.Router();
   router.use(riskRouter(config, quotes));
   router.use("/backtests", backtestRouter());
+  router.post("/portfolio/insights", async (req, res) => {
+    const question = req.body?.question;
+    if (typeof question !== "string" || !question.trim() || question.length > 300) {
+      return res.status(400).json({ error: "Enter a question of up to 300 characters." });
+    }
+    res.json(await portfolioInsights(req.user.id, question, config, quotes));
+  });
   router.get("/stocks", (req, res) => {
     const query = req.query.q ?? "";
     if (typeof query !== "string" || query.length > 80 || !/^[\p{L}\p{N} &.'-]*$/u.test(query)) {

@@ -9,6 +9,7 @@ import WatchList from "./WatchList";
 import StockDetail from "./StockDetail";
 import PortfolioAnalytics from "./PortfolioAnalytics";
 import Backtester from "./Backtester";
+import PortfolioInsights from "./PortfolioInsights";
 
 export default function Home() {
   return <Routes>
@@ -22,6 +23,7 @@ export default function Home() {
       <Route path="stocks/:symbol" element={<StockDetail />} />
       <Route path="analytics" element={<PortfolioAnalytics detailed />} />
       <Route path="backtester" element={<Backtester />} />
+      <Route path="insights" element={<PortfolioInsights />} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Route>
   </Routes>;

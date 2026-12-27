@@ -7,7 +7,7 @@
     "start": "node index.js",
     "dev": "nodemon index.js",
     "cleanup:guests": "node scripts/cleanupGuests.js",
-    "test": "node --test tests/auth.test.js tests/trading.test.js tests/market.test.js tests/guest.test.js tests/risk.test.js tests/backtest.test.js"
+    "test": "node --test tests/auth.test.js tests/trading.test.js tests/market.test.js tests/guest.test.js tests/risk.test.js tests/backtest.test.js tests/portfolioInsights.test.js tests/backtestPersistence.test.js"
   },
   "author": "",
   "license": "ISC",

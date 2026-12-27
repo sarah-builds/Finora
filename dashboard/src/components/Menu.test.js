@@ -9,7 +9,7 @@ test("brand and website links return to the website and profile offers logout", 
   render(<><Menu /><DashboardNav /></>);
   expect(screen.getByRole("link", { name: "Finora" })).toHaveAttribute("href", "http://localhost:3000/");
   expect(within(screen.getByRole("navigation", { name: "Dashboard navigation" })).getAllByRole("link").map((link) => link.textContent)).toEqual([
-    "Overview", "Watchlist", "Holdings", "Orders", "Funds", "Analytics", "Backtester",
+    "Overview", "Watchlist", "Holdings", "Orders", "Funds", "Analytics", "Backtester", "Insights Assistant",
   ]);
   fireEvent.click(screen.getByRole("button", { name: /Alice Example/ }));
   expect(screen.getByRole("link", { name: "Visit Website" })).toHaveAttribute("href", "http://localhost:3000/");
