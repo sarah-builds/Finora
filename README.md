@@ -11,8 +11,9 @@ A full-stack stock-trading simulator. Practise investing with virtual money, see
 
 **[Open the live app](https://finora-six-sepia.vercel.app/)** · **[Dashboard](https://finora-six-sepia.vercel.app/app)** · **[API health check](https://finora-5ly7.onrender.com/ready)**
 
-<!-- Replace with a real screenshot or a short GIF of the dashboard -->
-![Finora dashboard](docs/screenshots/dashboard.png)
+## Dashboard Preview
+
+![Finora dashboard walkthrough](https://raw.githubusercontent.com/sarah-builds/Finora/master/docs/screenshots/finora-dashboard.gif)
 
 ## Contents
 
@@ -94,12 +95,6 @@ date,open,high,low,close,volume
 | Database | MongoDB Atlas, Mongoose |
 | Auth | JWT in HttpOnly cookies |
 | Hosting | Vercel (website and dashboard), Render (backend) |
-
-## Dashboard Preview
-
-<p align="center">
-  <img src="docs/screenshots/finora-dashboard.gif" alt="Finora dashboard walkthrough" width="100%" />
-</p>
 
 ## Architecture
 
