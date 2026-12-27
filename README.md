@@ -95,6 +95,12 @@ date,open,high,low,close,volume
 | Auth | JWT in HttpOnly cookies |
 | Hosting | Vercel (website and dashboard), Render (backend) |
 
+## Dashboard Preview
+
+<p align="center">
+  <img src="docs/screenshots/finora-dashboard.gif" alt="Finora dashboard walkthrough" width="100%" />
+</p>
+
 ## Architecture
 
 ```mermaid
