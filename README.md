@@ -1,9 +1,6 @@
 # Finora: Paper Trading, Risk Analytics and Strategy Backtesting
 
-[![Live demo](https://img.shields.io/badge/live%20demo-finora--six--sepia.vercel.app-0E1116?style=flat-square)](https://finora-six-sepia.vercel.app/)
-![React](https://img.shields.io/badge/React-frontend-1F4FD8?style=flat-square)
-![Node.js](https://img.shields.io/badge/Node.js-Express-1F4FD8?style=flat-square)
-![MongoDB](https://img.shields.io/badge/MongoDB-Atlas-1F4FD8?style=flat-square)
+[**Live demo**](https://finora-six-sepia.vercel.app/) · `React` · `Node.js + Express` · `MongoDB Atlas`
 
 A full-stack stock-trading simulator. Practise investing with virtual money, see how risky your portfolio is, and test a trading strategy on historical data, all without risking a rupee.
 
