@@ -59,7 +59,7 @@ test.each([
   mount();
   await screen.findByRole("heading", { name: heading });
   const nav = screen.getByRole("navigation", { name: "Dashboard navigation" });
-  expect(within(nav).getAllByRole("link")).toHaveLength(6);
+  expect(within(nav).getAllByRole("link")).toHaveLength(7);
   expect(within(nav).getByRole("link", { name: link })).toHaveAttribute("aria-current", "page");
   if (path !== "/watchlist") {
     expect(screen.queryByRole("heading", { name: "Personal Watchlist" })).not.toBeInTheDocument();

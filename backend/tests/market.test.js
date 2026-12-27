@@ -209,3 +209,51 @@ test("end-of-day quotes retain their declared frequency and source", async () =>
   assert.equal(quote.frequency, "end-of-day");
   assert.match(quote.source, /end-of-day/);
 });
+
+test("risk endpoints and separate CSV datasets return calculated data", async () => {
+  const empty = await req("get", "/api/portfolio/risk");
+  assert.equal(empty.status, 200);
+  assert.equal(empty.body.history.observationCount, 0);
+  assert.equal(empty.body.history.sharpe, null);
+  assert.deepEqual(empty.body.concentration.topFive, []);
+  const csv = "date,open,high,low,close,volume\n2025-01-01,10,12,9,11,100";
+  const imported = await req("post", "/api/datasets?name=Example").type("text/csv").send(csv);
+  assert.equal(imported.status, 201);
+  assert.equal(imported.body.rowCount, 1);
+  const dataset = await req("get", "/api/datasets/" + imported.body.id);
+  assert.equal(dataset.body.candles[0].closePaise, 1100);
+  const invalid = await req("post", "/api/datasets?name=Invalid").type("text/csv").send(csv.replace("10,12,9,11", "10,9,8,11"));
+  assert.equal(invalid.status, 400);
+});
+
+test("backtest runs use stored datasets without changing portfolio accounting", async () => {
+  const { generateHistory } = require("../market/syntheticHistory");
+  const counts = () => Promise.all([Wallet, WalletTransaction, HoldingsModel, OrdersModel, PortfolioSnapshot]
+    .map((model) => model.countDocuments({ userId: a._id })));
+  const before = await counts();
+  const csv = "date,open,high,low,close,volume\n" + generateHistory("INFY").slice(-60).map((c) =>
+    [c.timestamp.slice(0, 10), ...[c.openPaise, c.highPaise, c.lowPaise, c.closePaise].map((v) => (v / 100).toFixed(2)), c.volume].join(",")).join("\n");
+  const upload = await req("post", "/api/datasets?name=Sixty").type("text/csv").send(csv);
+  assert.equal(upload.status, 201);
+  const choices = await req("get", "/api/backtests/datasets");
+  assert.ok(choices.body.datasets.some((d) => d.type === "synthetic"));
+  assert.equal(choices.body.datasets.find((d) => d.id === upload.body.id).rowCount, 60);
+  const saved = await req("post", "/api/backtests").send({ dataset: { type: "csv", id: upload.body.id }, initialCapitalPaise: 100000 });
+  assert.equal(saved.status, 201);
+  assert.equal(saved.body.run.priceSeries.length, 60);
+  assert.equal(saved.body.run.dataset.source, "user CSV");
+  const detail = await req("get", "/api/backtests/" + saved.body.run._id);
+  assert.deepEqual(detail.body.run.summary, saved.body.run.summary);
+  const list = await req("get", "/api/backtests");
+  assert.ok(list.body.runs.some((r) => r._id === saved.body.run._id));
+  const synthetic = await req("post", "/api/backtests").send({
+    dataset: { type: "synthetic", symbol: "INFY", version: "synthetic-v1" }, initialCapitalPaise: 100000,
+  });
+  assert.equal(synthetic.status, 201);
+  assert.equal(synthetic.body.run.priceSeries.length, 500);
+  const missing = await req("post", "/api/backtests").send({
+    dataset: { type: "csv", id: "000000000000000000000000" }, initialCapitalPaise: 100000,
+  });
+  assert.equal(missing.status, 404);
+  assert.deepEqual(await counts(), before);
+});

@@ -1,0 +1,18 @@
+.finora-backtest { min-width: 0; }
+.finora-backtest-card { margin-top: 16px; padding: clamp(16px, 2vw, 24px); border: 1px solid var(--finora-color-border); border-radius: var(--finora-radius-lg); background: var(--finora-color-surface); min-width: 0; }
+.finora-backtest-card h2 { margin: 0 0 12px; color: var(--finora-color-primary); font-size: clamp(19px, 2vw, 25px); }
+.finora-backtest-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: end; }
+.finora-backtest-form label, .finora-backtest-metrics > div { display: grid; gap: 6px; min-width: 0; }
+.finora-backtest-form input, .finora-backtest-form select { width: 100%; padding: 10px; border: 1px solid var(--finora-color-border); border-radius: var(--finora-radius-md); background: var(--finora-color-surface); color: var(--finora-color-text-primary); }
+.finora-backtest-form p { grid-column: 1 / -1; margin: 0; }
+.finora-backtest button { padding: 8px 14px; border: 1px solid var(--finora-color-border); border-radius: var(--finora-radius-md); background: var(--finora-color-surface-soft); color: var(--finora-color-primary); cursor: pointer; }
+.finora-backtest button:disabled { opacity: .6; cursor: default; }
+.finora-backtest-metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 10px; }
+.finora-backtest-metrics > div { padding: 12px; border: 1px solid var(--finora-color-border); border-radius: var(--finora-radius-md); background: var(--finora-color-surface-soft); overflow-wrap: anywhere; }
+.finora-backtest-metrics span { font-size: 13px; color: var(--finora-color-text-secondary); }
+.finora-backtest-chart { position: relative; width: 100%; height: clamp(220px, 32vw, 380px); }
+.finora-backtest-table { overflow-x: auto; }
+.finora-backtest-table table { border-collapse: collapse; width: 100%; text-align: left; }
+.finora-backtest-table th, .finora-backtest-table td { padding: 10px; border-bottom: 1px solid var(--finora-color-border); white-space: nowrap; }
+.finora-backtest-card ul { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+@media (max-width: 600px) { .finora-backtest-form { grid-template-columns: 1fr; } }

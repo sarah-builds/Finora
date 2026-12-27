@@ -4,6 +4,7 @@ import { Bar, Doughnut, Line } from "react-chartjs-2";
 import { api } from "../api";
 import GeneralContext from "./GeneralContext";
 import { money } from "../trading/format";
+import RiskAnalytics from "./RiskAnalytics";
 import "./finance-pages.css";
 
 ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, ArcElement, BarElement, Tooltip, Legend);
@@ -127,6 +128,7 @@ export default function PortfolioAnalytics() {
         <span>{label}</span><strong className={label.includes("P&L") ? pnlClass(amount) : ""}>{money(amount)}</strong>
       </div>)}</div>
       <Performance snapshots={snapshots} status={historyStatus} retry={() => setHistoryAttempt((n) => n + 1)} />
+      <RiskAnalytics version={version} />
       <div className="finora-analytics-grid">
         <Allocation rows={data.allocation || []} complete={data.valuationComplete !== false} />
         <Rankings performers={data.performers} complete={data.valuationComplete !== false} />

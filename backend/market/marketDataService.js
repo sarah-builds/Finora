@@ -2,6 +2,7 @@ const { catalogue, instrument, searchInstruments } = require("./catalogue");
 const { DemoMarketDataProvider, counts } = require("./demoProvider");
 const { TwelveDataProvider } = require("./twelveDataProvider");
 const { MarketError } = require("./errors");
+const { VERSION } = require("./syntheticHistory");
 
 function createMarketDataService(config = {}, provider) {
   const selected = provider || (config.provider === "twelve" ? new TwelveDataProvider(config) : new DemoMarketDataProvider());
@@ -78,7 +79,8 @@ function createMarketDataService(config = {}, provider) {
       const p = selected.getHistoricalCandles(i, period).then((candles) => {
         const status = selected.getProviderStatus();
         const data = { candles, provider: status.provider, frequency: status.provider === "demo" ? "simulated daily" : "daily",
-          source: status.provider === "demo" ? "Simulated fixture" : "Twelve Data",
+          source: status.provider === "demo" ? "Synthetic simulation" : "Twelve Data",
+          ...(status.provider === "demo" ? { datasetVersion: VERSION } : {}),
           latestTimestamp: candles.at(-1)?.timestamp || null, period };
         history.set(key, { at: Date.now(), data }); return data;
       }).catch(() => { throw new MarketError(); }).finally(() => historyPending.delete(key));

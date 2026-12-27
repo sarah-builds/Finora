@@ -6,6 +6,7 @@ import WorkOutline from "@mui/icons-material/WorkOutlineOutlined";
 import ReceiptLongOutlined from "@mui/icons-material/ReceiptLongOutlined";
 import AccountBalanceWalletOutlined from "@mui/icons-material/AccountBalanceWalletOutlined";
 import DonutLargeOutlined from "@mui/icons-material/DonutLargeOutlined";
+import ScienceOutlined from "@mui/icons-material/ScienceOutlined";
 import SearchOutlined from "@mui/icons-material/SearchOutlined";
 import ExpandMore from "@mui/icons-material/ExpandMore";
 import { useAuth } from "../auth/AuthContext";
@@ -13,7 +14,8 @@ import { websiteUrl, signUpDestination } from "../api";
 
 const links = [["/", "Overview", DashboardOutlined], ["/watchlist", "Watchlist", BookmarkBorder],
   ["/holdings", "Holdings", WorkOutline], ["/orders", "Orders", ReceiptLongOutlined],
-  ["/funds", "Funds", AccountBalanceWalletOutlined], ["/analytics", "Analytics", DonutLargeOutlined]];
+  ["/funds", "Funds", AccountBalanceWalletOutlined], ["/analytics", "Analytics", DonutLargeOutlined],
+  ["/backtester", "Backtester", ScienceOutlined]];
 
 export function DashboardNav() {
   return <nav className="finora-dashboard-nav" aria-label="Dashboard navigation">

@@ -6,6 +6,7 @@ import { api } from "../api";
 import { Bar, Line } from "react-chartjs-2";
 
 jest.mock("../api", () => ({ api: { get: jest.fn() } }));
+jest.mock("./RiskAnalytics", () => () => <div>Portfolio risk</div>);
 jest.mock("react-chartjs-2", () => ({
   Bar: jest.fn(() => <div>Holding return chart</div>),
   Line: jest.fn(() => <div>Performance chart</div>),

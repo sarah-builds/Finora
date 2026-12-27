@@ -5,6 +5,8 @@ const { counts } = require("../market/demoProvider");
 const { changeWatchlist, getWatchlist } = require("../services/watchlistService");
 const { portfolioOverview, allocation, performers, recordSnapshot } = require("../services/portfolioService");
 const { PortfolioSnapshot } = require("../model/PortfolioSnapshot");
+const { riskRouter } = require("./risk");
+const { backtestRouter } = require("./backtests");
 
 function integer(value, fallback, min, max) {
   if (value === undefined) return fallback;
@@ -21,6 +23,8 @@ function resolve(symbol) {
 }
 function marketRouter(config, quotes) {
   const router = express.Router();
+  router.use(riskRouter(config, quotes));
+  router.use("/backtests", backtestRouter());
   router.get("/stocks", (req, res) => {
     const query = req.query.q ?? "";
     if (typeof query !== "string" || query.length > 80 || !/^[\p{L}\p{N} &.'-]*$/u.test(query)) {
